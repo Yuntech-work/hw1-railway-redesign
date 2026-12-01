@@ -104,7 +104,7 @@
 | 技術落差稽核 | done（`docs/HW2_GAP_AUDIT.md`） | audit | 2026-12-01 |
 | 簡報／佐證規劃 | done（`docs/HW2_REPORT_PLAN.md`） | report | 2026-12-01 |
 | **WS-0 地基** | **done（閘門 PASS：check＋無 migration 漂移＋匿名頁 csrf_meta/page_meta/cookie 全有）** | Lead | 2026-12-01 |
-| Neon `hw2-dev` 分支 | 已建立（`br-green-boat-aoyyjb10`，parent production）；**本機 .env.local 被安全策略封鎖無法寫入連線字串**，待使用者手動補 `HW2_DEV_DATABASE_URL`；目前本地開發暫以 production DB＋`test_phase=dev` 標記（報告需揭露） | Lead＋使用者 | 2026-12-01 |
+| Neon `hw2-dev` 分支 | **ready**（`br-green-boat-aoyyjb10`，host `ep-calm-hall-aoku4y99-pooler`）；使用者已於 `.env.local` 補 `HW2_DEV_DATABASE_URL`，Lead 驗證：連線成功、`0002_feedback_uievent` 已套、隔離正確（dev 0 筆 / production 142 筆）、`ws0_gate.py` PASS、dev 寫入→刪除測試 OK。用法：`$env:HW2_USE_DEV_DB='1'` | Lead | 2026-12-02 00:35 |
 | WS-1 事件／回饋 API | **done（44 tests OK，Lead 複跑確認；審查 PASS）**、task-1 completed | ws1-api | 2026-12-01 23:15 |
 | WS-2 前端追蹤 | **done（node --check OK、9 事件瀏覽器實測、RV-2 PASS 0 blocking）；task-2 completed** | ws2-tracker | 2026-12-01 23:10 |
 | WS-3 回饋 UI | **done（node --check OK、四情境＋真實 API 200、Lead 實測 Feedback #1）；task-3 completed** | ws3-feedback | 2026-12-01 23:30 |
@@ -142,7 +142,7 @@
 
 ### 已知風險 / 阻塞
 
-- **`.env.local` 被 CC Safety Net 封鎖**（secret.pattern.env-variant）：agent 無法讀寫，因此無法把 `hw2-dev` 連線字串寫進本地設定。→ 需使用者手動在 `.env.local` 追加一行 `HW2_DEV_DATABASE_URL=<Neon hw2-dev 連線字串>`；之後本機可用 `$env:HW2_USE_DEV_DB='1'` 切到 dev 分支（settings.py 已支援）。暫時 fallback：本地測試事件一律 `test_phase=dev`，報告揭露樣本來源。
+- ~~`.env.local` 被 CC Safety Net 封鎖~~ → **已解決（2026-12-02 00:35）**：使用者自行補上 `HW2_DEV_DATABASE_URL`，Lead 驗證 dev 分支可連、migration 已套、與 production 隔離；本機開發改用 `$env:HW2_USE_DEV_DB='1'`，production 只收真實與正式驗收資料。
 - **Git push 憑證未驗證**：`git ls-remote` 可讀（repo 公開），但 push 需要寫入權限；P3 部署前必須確認 `git push origin main` 成功，否則 Render 手動部署拿不到新 commit。
 - **互訪佐證是關鍵路徑**（12/4 硬截止）：已排程 12/3 09:00；若目標站冷啟動失敗，走例外表 A-2，不刪列。
 - **Render 自動部署未接通**：部署需使用者手動按；agent 無部署密鑰。
