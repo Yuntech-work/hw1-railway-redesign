@@ -9,9 +9,11 @@
 1. 確認站台可連：本組 https://railway-redesign.onrender.com/healthz/ 回 ok（冷啟動最多重試 4 次、間隔 20 秒）。
 2. 確認 `evidence/visit/G01..G19`（無 G13）與 `evidence/example-site/` 存在。
 3. 確認 `docs/HW2_VISIT_LOG.md` 的分配表（5/5/4/4）與 18 列已在。
-4. 讀取網址：`python -c "from pptx import Presentation; ..."`（用內建 Python）列印第 4–5 頁文字到**記憶體**；不要存檔、不要貼進訊息。
+4. **網址只由各 subagent 自行讀取**：每個 subagent 用內建 Python（python-pptx）讀 `sources/hw2/作業二(2).pptx` 第 4–5 頁，取出自己負責組別的網址並只在記憶體使用。Lead **不要**把網址貼進 subagent 的 prompt、訊息或任何檔案（避免進 transcript／版控）。
 
 ## 1. 分配（4 個瀏覽器 subagent，各自獨立 ego space／分頁）
+
+> 每個 subagent 的 prompt 只寫「你負責第 N 組（Gxx），網址請自行從 sources/hw2/作業二(2).pptx 第 4–5 頁讀取，只在記憶體使用」。
 
 | Subagent | 操作者 | 負責組別 | 截圖資料夾 |
 |---|---|---|---|

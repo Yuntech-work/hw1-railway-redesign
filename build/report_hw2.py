@@ -331,7 +331,8 @@ def add_notes(slide, question, seen, nxt):
 def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
               header_size=9, header_fill=BLUE, header_color=WHITE,
               band=True, first_col_bold=False, row_heights=None,
-              align=None, cell_colors=None, header_align=PP_ALIGN.CENTER):
+              align=None, cell_colors=None, header_align=PP_ALIGN.CENTER,
+              compact=False, header_h=0.40, row_h=0.44):
     n_rows = len(rows) + 1
     n_cols = len(headers)
     shape = slide.shapes.add_table(n_rows, n_cols, Inches(x), Inches(y),
@@ -352,15 +353,27 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
     total_w = sum(col_widths)
     for idx, cw in enumerate(col_widths):
         table.columns[idx].width = Emu(int(Inches(w) * (cw / total_w)))
-    if row_heights:
-        heights = row_heights
+    if compact:
+        # 緊湊列高（Lead B1-b）：表頭 0.40in、資料列 0.44in，不再把列高拉滿整個配置框；
+        # 資料列多到超過可用高度時，才等比例縮到框內（總高不超過 h，避免撐出內容區）。
+        heights = [header_h] + [row_h] * (n_rows - 1)
+        if sum(heights) > h:
+            header_h2 = min(header_h, h * 0.5)
+            row_h2 = max(0.24, (h - header_h2) / float(max(1, n_rows - 1)))
+            heights = [header_h2] + [row_h2] * (n_rows - 1)
+        shape.height = Inches(sum(heights))
+        for idx, rh in enumerate(heights):
+            table.rows[idx].height = Inches(rh)
     else:
-        header_h = min(0.38, h / float(n_rows))
-        body_h = max(0.16, (h - header_h) / float(max(1, n_rows - 1)))
-        heights = [header_h] + [body_h] * (n_rows - 1)
-    scale = h / float(sum(heights))
-    for idx, rh in enumerate(heights):
-        table.rows[idx].height = Emu(int(Inches(rh * scale)))
+        if row_heights:
+            heights = row_heights
+        else:
+            header_h0 = min(0.38, h / float(n_rows))
+            body_h = max(0.16, (h - header_h0) / float(max(1, n_rows - 1)))
+            heights = [header_h0] + [body_h] * (n_rows - 1)
+        scale = h / float(sum(heights))
+        for idx, rh in enumerate(heights):
+            table.rows[idx].height = Emu(int(Inches(rh * scale)))
     for c, head in enumerate(headers):
         _fill_cell(table.cell(0, c), head, header_size, header_color, True,
                    header_fill, header_align)
@@ -376,6 +389,16 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
                 al = align[c]
             _fill_cell(table.cell(r, c), value, font_size, color, bold, fill_color, al)
     return table
+
+
+def compact_table_height(n_data, h_cap=99.0, header_h=0.40, row_h=0.44):
+    """緊湊表格的實際總高（給 callers 排版用，和 add_table(compact=True) 同一套公式）。"""
+    heights = [header_h] + [row_h] * max(0, n_data)
+    if sum(heights) > h_cap:
+        header_h2 = min(header_h, h_cap * 0.5)
+        row_h2 = max(0.24, (h_cap - header_h2) / float(max(1, n_data)))
+        heights = [header_h2] + [row_h2] * max(0, n_data)
+    return sum(heights)
 
 
 def _set_plain_table_style(table):
@@ -1218,12 +1241,41 @@ def slide_p13(prs, stats, idx):
     for i in range(min(8, len(F4["labels"]))):
         rows.append([F4["labels"][i], "%.1f 秒" % F4["values"][i], fmt_int(F4["n"][i])])
     add_text(slide, 8.50, 1.40, 4.28, 0.28, "逐頁平均與有效 n（前 8 名）", size=10, color=BLUE, bold=True)
+    # 緊湊列高：表頭 0.40in、資料列 0.44in（不再把 2 筆資料撐成 3 列高）
     add_table(slide, 8.50, 1.72, 4.28, 2.55, ["頁面", "平均", "有效 n"], rows,
-              [2.25, 1.0, 0.85], font_size=8.2, header_size=8.6,
-              align=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER])
-    add_figure_caption(slide, 8.50, 4.34, 4.28,
+              [2.25, 1.0, 0.85], font_size=8.6, header_size=8.6,
+              align=[PP_ALIGN.LEFT, PP_ALIGN.CENTER, PP_ALIGN.CENTER], compact=True)
+    table_h = compact_table_height(len(rows), 2.55)
+    note_y = 1.72 + table_h + 0.10
+    if int(F4["page_count"]) < 13:
+        note = "其餘頁面有效 n=0，不列入（缺資料不補 0）；本表僅列前 8 名。"
+    else:
+        note = "本表僅列前 8 名；13 頁完整數字見 /analytics/ 與 build/hw2_stats.json。"
+    add_text(slide, 8.50, note_y, 4.28, 0.46, note, size=8.0, color=MUTED, line_spacing=1.15)
+    add_figure_caption(slide, 8.50, note_y + 0.48, 4.28,
                        "口徑：page_duration 且 data.visible_ms 可轉正整數；"
                        "平均＝總毫秒÷有效 n；缺資料的頁面不在表上、不以 0 代替。", size=7.2)
+    # 表格下方補「看圖重點」，避免緊湊列高後右側留白（數字全部取自 JSON）
+    panel_y = note_y + 1.05
+    add_rect(slide, 8.50, panel_y, 4.28, BODY_BOTTOM - panel_y, fill=LIGHT)
+    add_rect(slide, 8.50, panel_y, 4.28, 0.05, fill=ORANGE)
+    add_text(slide, 8.66, panel_y + 0.12, 3.96, 0.26, "看圖重點（本次樣本）", size=10, color=ORANGE, bold=True)
+    focus_items = []
+    if rows:
+        focus_items.append(("有效樣本", "只有 %d 頁、N=%s 筆（page_duration 且 visible_ms 可轉正整數）。" % (
+            int(F4["page_count"]), fmt_int(F4["valid_n"]))))
+        if len(rows) >= 2:
+            focus_items.append(("最久與其次", "「%s」%.1f 秒（n=%s）；其次「%s」%.1f 秒（n=%s）。" % (
+                rows[0][0], F4["values"][0], rows[0][2],
+                rows[1][0], F4["values"][1], rows[1][2])))
+        else:
+            focus_items.append(("最久", "「%s」%.1f 秒（n=%s）。" % (
+                rows[0][0], F4["values"][0], rows[0][2])))
+    else:
+        focus_items.append(("有效樣本", "目前沒有可轉正整數的 visible_ms（N=0）。"))
+    focus_items.append(("解讀界線", "其餘頁面沒有有效值代表「沒收到」，不是 0 秒；樣本 n<3 只描述、不排名。"))
+    add_bullets(slide, 8.66, panel_y + 0.44, 3.96, BODY_BOTTOM - panel_y - 0.52, focus_items,
+                size=8.6, gap=4)
     add_notes(slide,
               "每個頁面平均被看多久、這個平均可信到什麼程度。",
               "有效停留 N=%s 筆、%s 頁；最長為「%s」%s 秒（有效 n=%s）。" % (
@@ -1342,14 +1394,26 @@ def slide_p15(prs, stats, idx):
         "P10 事件類型、P15 交叉表",
         "%s 驗證失敗多且集中在少數欄位 → 錯誤訊息只說「必填」沒有「怎麼改」。" % evidence_prefix,
     ])
+    # 緊湊列高（表頭 0.40in／資料列 0.44in）；文字若換行由列高自動長高，下方元素用保守間距避開
     add_table(slide, MX, 1.40, BODY_W, 3.92, ["線索", "觀察（本次樣本）", "證據（圖）", "推測（待驗證）"],
               rows, [1.75, 3.55, 1.95, 4.95], font_size=9.0, header_size=9.0,
-              align=[PP_ALIGN.LEFT] * 4, first_col_bold=True)
-    add_rect(slide, MX, 5.44, BODY_W, 1.26, fill=LIGHT)
-    add_text(slide, MX + 0.16, 5.54, BODY_W - 0.32, 1.06,
+              align=[PP_ALIGN.LEFT] * 4, first_col_bold=True, compact=True)
+    discipline_y = 1.40 + 0.40 + 3 * 0.60 + 0.25
+    add_rect(slide, MX, discipline_y, BODY_W, 1.02, fill=LIGHT)
+    add_text(slide, MX + 0.16, discipline_y + 0.10, BODY_W - 0.32, 0.86,
              "**紀律：**先講觀察、再講推測；樣本 n<3 不排名。三條線索都要在 P17 用可再驗證的指標檢驗，"
              "資料進來前不把「可能」寫成「就是」。規則式摘要原文見 build/hw2_stats.json 的 rules_summary。",
-             size=9.4, color=INK, line_spacing=1.2)
+             size=9.6, color=INK, line_spacing=1.2)
+    # 補滿下半頁：上台可能被追問的三題（docs/HW2_REPORT_PLAN.md §6）
+    qa_y = discipline_y + 1.20
+    add_rect(slide, MX, qa_y, BODY_W, BODY_BOTTOM - qa_y, fill=WHITE, line=BORDER, radius=0.05)
+    add_text(slide, MX + 0.18, qa_y + 0.10, BODY_W - 0.36, 0.28,
+             "上台可能被問的三題（§6，先給數字再給限制）", size=10.5, color=ORANGE, bold=True)
+    add_bullets(slide, MX + 0.16, qa_y + 0.44, BODY_W - 0.32, BODY_BOTTOM - qa_y - 0.52, [
+        ("樣本只有 N 筆，能代表使用者嗎？", "不宣稱代表母體；這是課堂互訪樣本，只做描述性統計、每張圖附 N（P8、P17）。"),
+        ("資料會不會是我們自己刷的？", "event_id 唯一鍵去重、test_phase 區分 dev／acceptance／real，數字可回 Admin 對帳（P5、P8）。"),
+        ("有沒有隱私問題？", "只收匿名 session_id、page_id、事件與評分；搜尋只記長度與筆數，?track=0 可停用（P5、P18）。"),
+    ], size=9.2, gap=5)
     add_notes(slide,
               "五張圖合起來說明什麼、哪些只是推測。",
               "三條線索：查詢反覆、結果頁篩選、表單錯誤；目前事件 N=%s，%s。" % (
@@ -1390,23 +1454,28 @@ def slide_p16(prs, stats, idx):
         ["3", "form_invalid 佔一定比例（P10）", "錯誤訊息只說「必填」，沒有告訴使用者怎麼改",
          "錯誤訊息改成「哪裡錯、怎麼改」＋欄位就地提示與聚焦", "P2"],
     ]
+    # 緊湊列高（表頭 0.40in／資料列 0.44in）；下方區塊用保守間距避開換行長高的列
     add_table(slide, MX, 1.40, BODY_W, 3.55, ["#", "觀察（來自哪張圖）", "假設（待驗證）", "改法", "優先"],
               rows, [0.45, 3.2, 3.2, 4.55, 0.8], font_size=8.8, header_size=9,
-              align=[PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER])
-    add_text(slide, MX, 5.12, BODY_W, 0.28, "改版前後對照（prototype：期中 A/B/C 三版與實作畫面）",
+              align=[PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER],
+              compact=True)
+    proto_y = 1.40 + 0.40 + 3 * 0.60 + 0.28
+    add_text(slide, MX, proto_y, BODY_W, 0.28, "改版前後對照（prototype：期中 A/B/C 三版與實作畫面）",
              size=11, color=BLUE, bold=True)
     pairs = [
         ("assets/impl/02-search-form.png", "查詢表單（現況）"),
         ("assets/impl/03-results.png", "查詢結果（現況）"),
         ("assets/impl/05-status.png", "服務狀態（錯誤訊息示例）"),
     ]
+    img_y = proto_y + 0.34
+    img_h = BODY_BOTTOM - img_y - 0.26
     x = MX
     for path, label in pairs:
-        add_rect(slide, x, 5.44, 3.94, 1.32, fill=LIGHT)
-        if not add_picture_fit(slide, ROOT / path, x + 0.05, 5.49, 3.84, 1.22):
-            placeholder_box(slide, x + 0.05, 5.49, 3.84, 1.22, label)
+        add_rect(slide, x, img_y, 3.94, img_h, fill=LIGHT)
+        if not add_picture_fit(slide, ROOT / path, x + 0.05, img_y + 0.05, 3.84, img_h - 0.10):
+            placeholder_box(slide, x + 0.05, img_y + 0.05, 3.84, img_h - 0.10, label)
         x += 4.10
-    add_text(slide, MX, 6.80, BODY_W, 0.2,
+    add_text(slide, MX, BODY_BOTTOM - 0.22, BODY_W, 0.20,
              "改法以「可驗證」為前提：每一項都在 P17 指定指標與樣本下限；優先序依事件量與修改成本排。",
              size=7.6, color=MUTED)
     add_notes(slide,
@@ -1640,7 +1709,8 @@ def slide_appendix_a1(prs, stats, part, rows_slice):
               table_rows, [0.62, 1.28, 1.42, 0.72, 2.25, 2.6, 2.45, 0.85],
               font_size=7.2, header_size=7.6,
               align=[PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER,
-                     PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER])
+                     PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER],
+              compact=True, row_h=0.44)
     add_figure_caption(slide, MX, 6.06, BODY_W,
                        "來源：docs/HW2_VISIT_LOG.md 表 A-1（填寫中）｜互訪期間 2026-11-23–12-04｜"
                        "他組網址依課程要求不寫入任何檔案｜拍照清單：evidence/visit/Gxx/*.png｜"
