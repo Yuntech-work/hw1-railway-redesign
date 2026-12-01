@@ -24,6 +24,9 @@
 
 ## 3. 部署後線上驗收（Lead 執行）
 
+> 2026-12-01 23:5x 已執行：commit `77d9a6a` 部署成功，9 事件＋去重＋回饋四情境＋/analytics/＋Neon 讀回 9/9 全部 PASS（test_phase=acceptance）。
+
+
 ```
 .venv\Scripts\python.exe scripts\acceptance_check.py --base-url https://railway-redesign.onrender.com --phase acceptance
 ```

@@ -1,8 +1,8 @@
 {
   "schema_version": "hw2-stats-v1",
   "meta": {
-    "generated_at": "2026-12-01T23:35:12+08:00",
-    "generated_at_label": "2026-12-01 23:35:12（Asia/Taipei）",
+    "generated_at": "2026-12-01T23:58:18+08:00",
+    "generated_at_label": "2026-12-01 23:58:18（Asia/Taipei）",
     "captured_date": "2026-12-01",
     "source": "Neon production",
     "source_detail": {
@@ -16,25 +16,25 @@
     "phase_label": "真實資料（real）",
     "phase_filter_applied": true,
     "phase_distribution": {
-      "real": 0,
-      "acceptance": 0,
+      "real": 21,
+      "acceptance": 9,
       "dev": 102,
       "empty": 0,
       "other": 0,
-      "total": 102
+      "total": 132
     },
     "phase_distribution_note": "phase 分布為全表統計，不受 --phase 影響；real／acceptance／dev／empty（未標記）／other。",
     "ui_version": [
       {
         "ui_version": "hw2-v1",
-        "count": 102
+        "count": 132
       }
     ],
     "date_range": {
-      "start": null,
-      "end": null,
-      "days": 0,
-      "label": "無資料"
+      "start": "2026-12-01",
+      "end": "2026-12-01",
+      "days": 1,
+      "label": "2026-12-01（1 天）"
     },
     "feedback_range": {
       "start": "2026-12-01",
@@ -43,14 +43,14 @@
       "label": "2026-12-01（1 天）"
     },
     "totals": {
-      "events": 0,
-      "feedback": 5,
-      "valid_page_duration": 0
+      "events": 21,
+      "feedback": 9,
+      "valid_page_duration": 7
     },
-    "empty": true,
-    "empty_events": true,
+    "empty": false,
+    "empty_events": false,
     "empty_feedback": false,
-    "notice": "事件為 0 筆但已有回饋資料；事件相關圖表維持空白（缺資料不補 0），回饋圖表照實呈現。",
+    "notice": null,
     "limitations": {
       "event_not_person": "事件數 ≠ 人數：同一工作階段（session）可產生多筆事件，KPI-2 是工作階段數。",
       "no_zero_fill": "缺資料不補 0：平均可見時間與回饋只列有資料的頁面，沒有資料不代表 0。",
@@ -65,17 +65,17 @@
     }
   },
   "kpi": {
-    "events_total": 0,
-    "sessions_total": 0,
-    "likes": 3,
-    "dislikes": 2,
-    "feedback_total": 5,
-    "like_rate": 60.0,
-    "like_rate_denominator": 5,
-    "like_rate_label": "60.0%（3 讚／5 筆回饋）",
-    "feedback_per_session": null,
+    "events_total": 21,
+    "sessions_total": 3,
+    "likes": 6,
+    "dislikes": 3,
+    "feedback_total": 9,
+    "like_rate": 66.7,
+    "like_rate_denominator": 9,
+    "like_rate_label": "66.7%（6 讚／9 筆回饋）",
+    "feedback_per_session": 300.0,
     "feedback_per_session_note": "回饋筆數÷工作階段數（衍生指標，分母為所選 phase 的 sessions_total）。",
-    "valid_page_duration_n": 0,
+    "valid_page_duration_n": 7,
     "event_not_person": "事件數 ≠ 人數；sessions_total 是工作階段數。",
     "unit": {
       "events_total": "筆",
@@ -85,11 +85,17 @@
     }
   },
   "fig1_daily": {
-    "labels": [],
-    "values": [],
-    "dates": [],
-    "n": 0,
-    "day_count": 0,
+    "labels": [
+      "12/01"
+    ],
+    "values": [
+      21
+    ],
+    "dates": [
+      "2026-12-01"
+    ],
+    "n": 21,
+    "day_count": 1,
     "unit": "事件數",
     "note": "依 occurred_at 的台北日期分組；只列有事件的日期，缺日不補 0。"
   },
@@ -106,15 +112,15 @@
       "表單驗證通過"
     ],
     "values": [
+      8,
+      0,
+      4,
       0,
       0,
       0,
+      7,
       0,
-      0,
-      0,
-      0,
-      0,
-      0
+      2
     ],
     "keys": [
       "page_view",
@@ -127,27 +133,51 @@
       "form_invalid",
       "form_validated"
     ],
-    "n": 0,
+    "n": 21,
     "unit": "事件數",
     "note": "固定 9 種順序（契約 §2），缺的補 0；總和＝KPI-1。不可解讀為人數。"
   },
   "fig3_pages": {
-    "labels": [],
-    "values": [],
-    "page_ids": [],
-    "n": 0,
-    "page_count": 0,
+    "labels": [
+      "首頁",
+      "行為統計"
+    ],
+    "values": [
+      13,
+      8
+    ],
+    "page_ids": [
+      "home",
+      "analytics"
+    ],
+    "n": 21,
+    "page_count": 2,
     "unit": "事件數",
     "note": "group by page_id；事件數不是瀏覽次數。"
   },
   "fig4_duration": {
-    "labels": [],
-    "values": [],
-    "n": [],
-    "page_ids": [],
-    "total_ms": [],
-    "valid_n": 0,
-    "page_count": 0,
+    "labels": [
+      "行為統計",
+      "首頁"
+    ],
+    "values": [
+      33.44,
+      21.63
+    ],
+    "n": [
+      4,
+      3
+    ],
+    "page_ids": [
+      "analytics",
+      "home"
+    ],
+    "total_ms": [
+      133769,
+      64878
+    ],
+    "valid_n": 7,
+    "page_count": 2,
     "unit": "秒",
     "note": "只算 page_duration 且 data.visible_ms 可轉正整數的筆數；缺資料不補 0；平均＝總毫秒÷有效 n。"
   },
@@ -156,21 +186,21 @@
       "首頁"
     ],
     "like": [
-      3
+      6
     ],
     "dislike": [
-      2
+      3
     ],
     "total": [
-      5
+      9
     ],
     "like_rate": [
-      60.0
+      66.7
     ],
     "page_ids": [
       "home"
     ],
-    "n": 5,
+    "n": 9,
     "page_count": 1,
     "phase_applied": false,
     "unit": "回饋筆數",
@@ -190,40 +220,40 @@
     "top_page": {
       "key": "top_page",
       "label": "事件最多的頁面",
-      "text": "所選階段尚無事件資料，無法比較頁面操作量。",
-      "insufficient": true,
-      "page_id": null,
-      "label_value": null,
-      "count": 0,
-      "share_pct": null,
-      "n": 0
+      "text": "事件最多的頁面是「首頁」，13 筆事件（全部 21 筆，占 61.9%）。",
+      "insufficient": false,
+      "page_id": "home",
+      "label_value": "首頁",
+      "count": 13,
+      "share_pct": 61.9,
+      "n": 21
     },
     "longest_duration": {
       "key": "longest_duration",
       "label": "平均可見時間最長的頁面",
-      "text": "尚無有效停留時間資料（需 page_duration 且 data.visible_ms 可轉正整數）。",
-      "insufficient": true,
-      "page_id": null,
-      "label_value": null,
-      "avg_seconds": null,
-      "n": 0
+      "text": "平均可見時間最長的是「行為統計」：33.44 秒（有效 n=4）。",
+      "insufficient": false,
+      "page_id": "analytics",
+      "label_value": "行為統計",
+      "avg_seconds": 33.44,
+      "n": 4
     },
     "like_rate": {
       "key": "like_rate",
       "label": "整體按讚率",
-      "text": "整體按讚率 60.0%（3 讚／5 筆回饋，分母＝讚＋倒讚 5）。",
+      "text": "整體按讚率 66.7%（6 讚／9 筆回饋，分母＝讚＋倒讚 9）。",
       "insufficient": false,
-      "likes": 3,
-      "dislikes": 2,
-      "denominator": 5,
-      "rate": 60.0
+      "likes": 6,
+      "dislikes": 3,
+      "denominator": 9,
+      "rate": 66.7
     },
     "texts": [
-      "所選階段尚無事件資料，無法比較頁面操作量。",
-      "尚無有效停留時間資料（需 page_duration 且 data.visible_ms 可轉正整數）。",
-      "整體按讚率 60.0%（3 讚／5 筆回饋，分母＝讚＋倒讚 5）。"
+      "事件最多的頁面是「首頁」，13 筆事件（全部 21 筆，占 61.9%）。",
+      "平均可見時間最長的是「行為統計」：33.44 秒（有效 n=4）。",
+      "整體按讚率 66.7%（6 讚／9 筆回饋，分母＝讚＋倒讚 9）。"
     ],
-    "insufficient_sample": true,
+    "insufficient_sample": false,
     "note": "規則式摘要只描述本次樣本，樣本 n<3 不排名優劣。"
   },
   "cross_tab": {
@@ -249,12 +279,77 @@
       "表單驗證失敗",
       "表單驗證通過"
     ],
-    "rows": [],
-    "n": 0,
+    "rows": [
+      {
+        "page_id": "home",
+        "label": "首頁",
+        "total": 13,
+        "page_view": 4,
+        "nav_click": 0,
+        "button_click": 4,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 3,
+        "form_invalid": 0,
+        "form_validated": 2
+      },
+      {
+        "page_id": "analytics",
+        "label": "行為統計",
+        "total": 8,
+        "page_view": 4,
+        "nav_click": 0,
+        "button_click": 0,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 4,
+        "form_invalid": 0,
+        "form_validated": 0
+      }
+    ],
+    "n": 21,
     "note": "每列＝一個 page_id 的事件數；欄為 9 種 event_type；同一筆事件只落在一個欄。"
   },
   "feedback_texts": {
     "rows": [
+      {
+        "created_at": "2026-12-01T15:54:20+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "驗收：首頁查詢欄位清楚，但頁尾連結太多，建議分組（PPT 截圖用，待清除）。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:53:08+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "驗收：首頁查詢欄位清楚，但頁尾連結太多，建議分組（E2E 截圖用）。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:51:21+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "dislike",
+        "rating_label": "倒讚",
+        "comment": "驗收：頁尾連結太多，建議分組。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:51:21+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "驗收：首頁搜尋欄位清楚好找。",
+        "coding": "待人工編碼"
+      },
       {
         "created_at": "2026-12-01T15:25:59+00:00",
         "page_id": "home",
@@ -302,7 +397,7 @@
       }
     ],
     "limit": 120,
-    "n": 5,
+    "n": 9,
     "note": "文字分類由組員人工編碼（P14／T-1）；報表不自動判斷語氣，coder 欄位保留空白＝待人工。"
   },
   "sql_notes": [

@@ -53,7 +53,9 @@ from pptx.util import Emu, Inches, Pt
 FONT = "微軟正黑體"
 BLUE = RGBColor(0x0B, 0x4F, 0x8F)       # 品牌藍
 ORANGE = RGBColor(0xC4, 0x3E, 0x06)     # 行動橘
-INK = RGBColor(0x1F, 0x29, 0x33)        # 主要文字
+INK = RGBColor(0x1F, 0x29, 0x37)        # 主要文字（資料列一律深色：不用主題白字）
+TABLE_BAND = RGBColor(0xF3, 0xF6, 0xFA)  # 表格斑馬紋淺底（深字）
+NO_STYLE_TABLE_ID = "{2D5ABB26-0587-4C30-8999-92F81FD0307C}"  # No Style, No Grid：避免主題表格樣式覆寫字色
 MUTED = RGBColor(0x5B, 0x66, 0x70)      # 次要文字
 LIGHT = RGBColor(0xF2, 0xF5, 0xF9)      # 淺底
 LIGHT2 = RGBColor(0xE8, 0xEE, 0xF5)     # 次淺底
@@ -335,13 +337,18 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
     shape = slide.shapes.add_table(n_rows, n_cols, Inches(x), Inches(y),
                                    Inches(w), Inches(h))
     table = shape.table
-    # 關掉預設樣式干擾
+    # 關掉預設樣式干擾：主題表格樣式（Medium Style 2）在某些檢視器會把資料列字色套成白色，
+    # 這裡直接換成「No Style, No Grid」並逐格指定填色／深色字／框線，確保任何檢視器都可讀。
     try:
         table.first_row = False
+        table.first_col = False
+        table.last_row = False
+        table.last_col = False
         table.horz_banding = False
         table.vert_banding = False
     except Exception:
         pass
+    _set_plain_table_style(table)
     total_w = sum(col_widths)
     for idx, cw in enumerate(col_widths):
         table.columns[idx].width = Emu(int(Inches(w) * (cw / total_w)))
@@ -358,7 +365,7 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
         _fill_cell(table.cell(0, c), head, header_size, header_color, True,
                    header_fill, header_align)
     for r, row in enumerate(rows, start=1):
-        fill_color = WHITE if (r % 2 == 1 or not band) else LIGHT
+        fill_color = WHITE if (r % 2 == 1 or not band) else TABLE_BAND
         if cell_colors and (r - 1) in cell_colors:
             fill_color = cell_colors[r - 1]
         for c, value in enumerate(row):
@@ -371,9 +378,35 @@ def add_table(slide, x, y, w, h, headers, rows, col_widths, font_size=9,
     return table
 
 
+def _set_plain_table_style(table):
+    """把表格樣式換成 No Style, No Grid（避免主題樣式蓋掉我們指定的深色字）。"""
+    tbl = table._tbl
+    tblPr = tbl.tblPr
+    for old in tblPr.findall(qn("a:tableStyleId")):
+        tblPr.remove(old)
+    style = tblPr.makeelement(qn("a:tableStyleId"), {})
+    style.text = NO_STYLE_TABLE_ID
+    tblPr.append(style)
+
+
+def _set_cell_borders(cell, color=BORDER, width_pt=0.75):
+    """逐格加細框線（No Style, No Grid 沒有框線，靠這行維持表格可讀性）。"""
+    tcPr = cell._tc.get_or_add_tcPr()
+    for tag in ("a:lnL", "a:lnR", "a:lnT", "a:lnB"):
+        for old in tcPr.findall(qn(tag)):
+            tcPr.remove(old)
+    for tag in ("a:lnB", "a:lnT", "a:lnR", "a:lnL"):  # 反向 insert 讓順序符合 schema
+        ln = parse_xml(
+            '<a:ln %s w="%d" cap="flat" cmpd="sng" algn="ctr">'
+            '<a:solidFill><a:srgbClr val="%s"/></a:solidFill>'
+            '<a:prstDash val="solid"/></a:ln>' % (nsdecls("a"), int(width_pt * 12700), str(color)))
+        tcPr.insert(0, ln)
+
+
 def _fill_cell(cell, text, size, color, bold, fill_color, align):
     cell.fill.solid()
     cell.fill.fore_color.rgb = fill_color
+    _set_cell_borders(cell)
     cell.margin_left = Inches(0.055)
     cell.margin_right = Inches(0.045)
     cell.margin_top = Inches(0.02)
@@ -619,7 +652,10 @@ def figure_block(slide, stats, asset, x, y, w, h, unit, n, chart_fn=None,
     """優先用 assets/hw2/<asset>；否則原生 chart；再否則佔位框。回傳圖說文字。"""
     used_img = add_picture_fit(slide, ASSETS_HW2 / asset, x, y, w, h) if asset else False
     if used_img:
-        tag = "截圖：/analytics/（assets/hw2/%s）" % asset
+        # B2：圖說中的 N／資料區間一律以 hw2_stats.json 的 phase 為準，不從截圖文字猜；
+        # 另標「截圖階段」讓評審知道截圖拍攝時用的 phase，避免與 JSON 數字對不上時被誤會。
+        tag = "截圖：/analytics/（assets/hw2/%s）｜截圖階段：%s（N 以 JSON 為準）" % (
+            asset, stats["meta"]["phase_label"])
         cap = fig_caption(stats, n, unit, extra=tag + (("｜" + extra) if extra else ""))
     elif chart_fn is not None and n:
         chart_fn()

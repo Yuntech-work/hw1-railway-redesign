@@ -112,7 +112,7 @@
 | WS-5 統計匯出＋簡報 | **done（草稿）：`scripts/hw2_stats.py`＋`build/report_hw2.py`；PPTX 33 頁（正文 18＋A 9＋B 3＋C 3）＋PDF、office_render 29/33 頁檢查並修破版、speaker notes 33/33；空資料版已標「草稿」，12/3–12/4 資料進來後重跑** | ws5-report | 2026-12-01 23:38 |
 | WS-6 互訪佐證 | **已排程**：`schedule-ee761342-8875-415b-9977-1e550ae77323` → 2026-12-03 09:00（Asia/Taipei）自動觸發本 session；evidence 目錄 G01–G19（無 G13）＋example-site 已建 | Lead＋4 subagent＋組員 | 2026-12-01 |
 | RV-1 獨立審查 | **done：WS-1 PASS／WS-2 PASS(RV-2)／WS-3 PASS(RV-4)／WS-4 PASS(RV-3)；0 blocking，非 blocking 已修或列入報告限制** | Lead＋3 位非作者 | 2026-12-01 23:45 |
-| P3 整合 | **in-progress**：**90 tests OK**（修正後）、`npm run build` OK（3 檔更新）、commit `d2220a4` 已 push；等待使用者按 Render Deploy → 線上驗收 | Lead | 2026-12-01 23:45 |
+| P3 整合 | **done（線上驗收 PASS）**：`77d9a6a` 部署成功（首次 build 因 Chart.js `sourceMappingURL` 失敗，已修）；`scripts/acceptance_check.py --phase acceptance` → 9 事件 200、去重、回饋四情境、`/analytics/` 200、Neon 讀回 9/9；assets/hw2 8 張截圖已補、PPT 33 頁重出 | Lead | 2026-12-01 23:58 |
 
 ### 互訪分配（2026-12-03 09:00–12:00，5/5/4/4）
 
@@ -123,6 +123,12 @@
 | 陳柏宏／B11317040 | G11、G12、G14、G15（第 11、12、14、15 組） | `evidence/visit/G11,G12,G14,G15/` |
 | 王慈文／B11317042 | G16–G19（第 16–19 組） | `evidence/visit/G16..G19/` |
 | 曾宥綸＋陳柏宏 | 課堂範例站 `https://my-campus-web.onrender.com`（≥4 張截圖） | `evidence/example-site/` |
+
+### P3 線上驗收結果（2026-12-01 23:5x）
+- commit `77d9a6a` 部署成功；Render 首次 build 失敗原因＝vendored Chart.js 檔尾 `sourceMappingURL` 指向不存在的 map（RV-3 N5），移除後 `DEBUG=0 collectstatic` 378 post-processed、`scripts/prod_render_check.py` 11 路由全 200。
+- `acceptance_check.py --phase acceptance`：9 種事件全 200、重送回 200 duplicated=true、回饋讚/倒讚 200、空白/超長 400、`/analytics/` 200、Neon 讀回 9/9 同一 event_id。
+- `assets/hw2/` 已補：fig1/fig2/fig4/fig5/fig6（`?phase=real&track=0` 截圖，N 與 hw2_stats.json 一致）、admin-page-duration、admin-uievent-detail、feedback-form、feedback-success。
+- 待辦：12/3 互訪 → 12/4 凍結前 `purge_test_feedback.py`＋`purge_test_events.py --before 2026-12-03T00:00+08:00` → 重跑 stats/report（截圖順序：先 stats 再截圖，避免 N 漂移）。
 
 ### 下一步（3–7 條）
 
