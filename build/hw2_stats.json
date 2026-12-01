@@ -1,8 +1,8 @@
 {
   "schema_version": "hw2-stats-v1",
   "meta": {
-    "generated_at": "2026-12-01T23:17:55+08:00",
-    "generated_at_label": "2026-12-01 23:17:55（Asia/Taipei）",
+    "generated_at": "2026-12-01T23:35:12+08:00",
+    "generated_at_label": "2026-12-01 23:35:12（Asia/Taipei）",
     "captured_date": "2026-12-01",
     "source": "Neon production",
     "source_detail": {
@@ -12,45 +12,45 @@
       "database_engine": "django.db.backends.postgresql",
       "read_only": true
     },
-    "phase": "all",
-    "phase_label": "全部階段（all）",
-    "phase_filter_applied": false,
+    "phase": "real",
+    "phase_label": "真實資料（real）",
+    "phase_filter_applied": true,
     "phase_distribution": {
       "real": 0,
       "acceptance": 0,
-      "dev": 62,
+      "dev": 102,
       "empty": 0,
       "other": 0,
-      "total": 62
+      "total": 102
     },
     "phase_distribution_note": "phase 分布為全表統計，不受 --phase 影響；real／acceptance／dev／empty（未標記）／other。",
     "ui_version": [
       {
         "ui_version": "hw2-v1",
-        "count": 62
+        "count": 102
       }
     ],
     "date_range": {
-      "start": "2026-12-01",
-      "end": "2026-12-01",
-      "days": 1,
-      "label": "2026-12-01（1 天）"
-    },
-    "feedback_range": {
       "start": null,
       "end": null,
       "days": 0,
       "label": "無資料"
     },
-    "totals": {
-      "events": 62,
-      "feedback": 0,
-      "valid_page_duration": 25
+    "feedback_range": {
+      "start": "2026-12-01",
+      "end": "2026-12-01",
+      "days": 1,
+      "label": "2026-12-01（1 天）"
     },
-    "empty": false,
-    "empty_events": false,
-    "empty_feedback": true,
-    "notice": null,
+    "totals": {
+      "events": 0,
+      "feedback": 5,
+      "valid_page_duration": 0
+    },
+    "empty": true,
+    "empty_events": true,
+    "empty_feedback": false,
+    "notice": "事件為 0 筆但已有回饋資料；事件相關圖表維持空白（缺資料不補 0），回饋圖表照實呈現。",
     "limitations": {
       "event_not_person": "事件數 ≠ 人數：同一工作階段（session）可產生多筆事件，KPI-2 是工作階段數。",
       "no_zero_fill": "缺資料不補 0：平均可見時間與回饋只列有資料的頁面，沒有資料不代表 0。",
@@ -65,17 +65,17 @@
     }
   },
   "kpi": {
-    "events_total": 62,
-    "sessions_total": 5,
-    "likes": 0,
-    "dislikes": 0,
-    "feedback_total": 0,
-    "like_rate": null,
-    "like_rate_denominator": 0,
-    "like_rate_label": "—",
-    "feedback_per_session": 0.0,
+    "events_total": 0,
+    "sessions_total": 0,
+    "likes": 3,
+    "dislikes": 2,
+    "feedback_total": 5,
+    "like_rate": 60.0,
+    "like_rate_denominator": 5,
+    "like_rate_label": "60.0%（3 讚／5 筆回饋）",
+    "feedback_per_session": null,
     "feedback_per_session_note": "回饋筆數÷工作階段數（衍生指標，分母為所選 phase 的 sessions_total）。",
-    "valid_page_duration_n": 25,
+    "valid_page_duration_n": 0,
     "event_not_person": "事件數 ≠ 人數；sessions_total 是工作階段數。",
     "unit": {
       "events_total": "筆",
@@ -85,17 +85,11 @@
     }
   },
   "fig1_daily": {
-    "labels": [
-      "12/01"
-    ],
-    "values": [
-      62
-    ],
-    "dates": [
-      "2026-12-01"
-    ],
-    "n": 62,
-    "day_count": 1,
+    "labels": [],
+    "values": [],
+    "dates": [],
+    "n": 0,
+    "day_count": 0,
     "unit": "事件數",
     "note": "依 occurred_at 的台北日期分組；只列有事件的日期，缺日不補 0。"
   },
@@ -112,13 +106,13 @@
       "表單驗證通過"
     ],
     "values": [
-      33,
-      1,
       0,
       0,
-      3,
       0,
-      25,
+      0,
+      0,
+      0,
+      0,
       0,
       0
     ],
@@ -133,104 +127,62 @@
       "form_invalid",
       "form_validated"
     ],
-    "n": 62,
+    "n": 0,
     "unit": "事件數",
     "note": "固定 9 種順序（契約 §2），缺的補 0；總和＝KPI-1。不可解讀為人數。"
   },
   "fig3_pages": {
-    "labels": [
-      "首頁",
-      "查詢結果／篩選",
-      "查詢表單",
-      "服務狀態",
-      "票價與優惠"
-    ],
-    "values": [
-      45,
-      9,
-      4,
-      2,
-      2
-    ],
-    "page_ids": [
-      "home",
-      "results",
-      "search",
-      "status",
-      "fares"
-    ],
-    "n": 62,
-    "page_count": 5,
+    "labels": [],
+    "values": [],
+    "page_ids": [],
+    "n": 0,
+    "page_count": 0,
     "unit": "事件數",
     "note": "group by page_id；事件數不是瀏覽次數。"
   },
   "fig4_duration": {
-    "labels": [
-      "首頁",
-      "服務狀態",
-      "票價與優惠",
-      "查詢結果／篩選",
-      "查詢表單"
-    ],
-    "values": [
-      0.3,
-      0.1,
-      0.1,
-      0.0,
-      0.0
-    ],
-    "n": [
-      18,
-      1,
-      1,
-      3,
-      2
-    ],
-    "page_ids": [
-      "home",
-      "status",
-      "fares",
-      "results",
-      "search"
-    ],
-    "total_ms": [
-      5065,
-      76,
-      79,
-      96,
-      93
-    ],
-    "valid_n": 25,
-    "page_count": 5,
+    "labels": [],
+    "values": [],
+    "n": [],
+    "page_ids": [],
+    "total_ms": [],
+    "valid_n": 0,
+    "page_count": 0,
     "unit": "秒",
     "note": "只算 page_duration 且 data.visible_ms 可轉正整數的筆數；缺資料不補 0；平均＝總毫秒÷有效 n。"
   },
   "fig5_feedback": {
-    "labels": [],
-    "like": [],
-    "dislike": [],
-    "total": [],
-    "like_rate": [],
-    "page_ids": [],
-    "n": 0,
-    "page_count": 0,
+    "labels": [
+      "首頁"
+    ],
+    "like": [
+      3
+    ],
+    "dislike": [
+      2
+    ],
+    "total": [
+      5
+    ],
+    "like_rate": [
+      60.0
+    ],
+    "page_ids": [
+      "home"
+    ],
+    "n": 5,
+    "page_count": 1,
     "phase_applied": false,
     "unit": "回饋筆數",
     "note": "Feedback 沒有 test_phase：phase 不作用，為全表統計；分母＝該頁 like+dislike。"
   },
   "fig3_nav_targets": {
-    "labels": [
-      "導覽列 → 查詢表單"
-    ],
-    "values": [
-      1
-    ],
-    "target_ids": [
-      "nav_search"
-    ],
+    "labels": [],
+    "values": [],
+    "target_ids": [],
     "top_n": 8,
     "other_count": 0,
-    "n": 1,
+    "n": 0,
     "unit": "事件數（nav_click）",
     "note": "只算 nav_click 且有 target_id 的事件；空白代表該站未帶 target_id（契約 §4 要求補）。"
   },
@@ -238,38 +190,38 @@
     "top_page": {
       "key": "top_page",
       "label": "事件最多的頁面",
-      "text": "事件最多的頁面是「首頁」，45 筆事件（全部 62 筆，占 72.6%）。",
-      "insufficient": false,
-      "page_id": "home",
-      "label_value": "首頁",
-      "count": 45,
-      "share_pct": 72.6,
-      "n": 62
+      "text": "所選階段尚無事件資料，無法比較頁面操作量。",
+      "insufficient": true,
+      "page_id": null,
+      "label_value": null,
+      "count": 0,
+      "share_pct": null,
+      "n": 0
     },
     "longest_duration": {
       "key": "longest_duration",
       "label": "平均可見時間最長的頁面",
-      "text": "平均可見時間最長的是「首頁」：0.3 秒（有效 n=18）。",
-      "insufficient": false,
-      "page_id": "home",
-      "label_value": "首頁",
-      "avg_seconds": 0.3,
-      "n": 18
+      "text": "尚無有效停留時間資料（需 page_duration 且 data.visible_ms 可轉正整數）。",
+      "insufficient": true,
+      "page_id": null,
+      "label_value": null,
+      "avg_seconds": null,
+      "n": 0
     },
     "like_rate": {
       "key": "like_rate",
       "label": "整體按讚率",
-      "text": "尚無回饋資料，無法計算按讚率。",
-      "insufficient": true,
-      "likes": 0,
-      "dislikes": 0,
-      "denominator": 0,
-      "rate": null
+      "text": "整體按讚率 60.0%（3 讚／5 筆回饋，分母＝讚＋倒讚 5）。",
+      "insufficient": false,
+      "likes": 3,
+      "dislikes": 2,
+      "denominator": 5,
+      "rate": 60.0
     },
     "texts": [
-      "事件最多的頁面是「首頁」，45 筆事件（全部 62 筆，占 72.6%）。",
-      "平均可見時間最長的是「首頁」：0.3 秒（有效 n=18）。",
-      "尚無回饋資料，無法計算按讚率。"
+      "所選階段尚無事件資料，無法比較頁面操作量。",
+      "尚無有效停留時間資料（需 page_duration 且 data.visible_ms 可轉正整數）。",
+      "整體按讚率 60.0%（3 讚／5 筆回饋，分母＝讚＋倒讚 5）。"
     ],
     "insufficient_sample": true,
     "note": "規則式摘要只描述本次樣本，樣本 n<3 不排名優劣。"
@@ -297,85 +249,60 @@
       "表單驗證失敗",
       "表單驗證通過"
     ],
-    "rows": [
-      {
-        "page_id": "home",
-        "label": "首頁",
-        "total": 45,
-        "page_view": 26,
-        "nav_click": 1,
-        "button_click": 0,
-        "search": 0,
-        "filter_change": 0,
-        "chart_change": 0,
-        "page_duration": 18,
-        "form_invalid": 0,
-        "form_validated": 0
-      },
-      {
-        "page_id": "results",
-        "label": "查詢結果／篩選",
-        "total": 9,
-        "page_view": 3,
-        "nav_click": 0,
-        "button_click": 0,
-        "search": 0,
-        "filter_change": 3,
-        "chart_change": 0,
-        "page_duration": 3,
-        "form_invalid": 0,
-        "form_validated": 0
-      },
-      {
-        "page_id": "search",
-        "label": "查詢表單",
-        "total": 4,
-        "page_view": 2,
-        "nav_click": 0,
-        "button_click": 0,
-        "search": 0,
-        "filter_change": 0,
-        "chart_change": 0,
-        "page_duration": 2,
-        "form_invalid": 0,
-        "form_validated": 0
-      },
-      {
-        "page_id": "status",
-        "label": "服務狀態",
-        "total": 2,
-        "page_view": 1,
-        "nav_click": 0,
-        "button_click": 0,
-        "search": 0,
-        "filter_change": 0,
-        "chart_change": 0,
-        "page_duration": 1,
-        "form_invalid": 0,
-        "form_validated": 0
-      },
-      {
-        "page_id": "fares",
-        "label": "票價與優惠",
-        "total": 2,
-        "page_view": 1,
-        "nav_click": 0,
-        "button_click": 0,
-        "search": 0,
-        "filter_change": 0,
-        "chart_change": 0,
-        "page_duration": 1,
-        "form_invalid": 0,
-        "form_validated": 0
-      }
-    ],
-    "n": 62,
+    "rows": [],
+    "n": 0,
     "note": "每列＝一個 page_id 的事件數；欄為 9 種 event_type；同一筆事件只落在一個欄。"
   },
   "feedback_texts": {
-    "rows": [],
+    "rows": [
+      {
+        "created_at": "2026-12-01T15:25:59+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "dislike",
+        "rating_label": "倒讚",
+        "comment": "RV-4 交叉審查：倒讚＋滑鼠送出（reviewer ws4-analytics，2026-12-01）",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:25:45+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "RV-4 交叉審查：讚＋鍵盤送出（reviewer ws4-analytics，2026-12-01）",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:22:22+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "dislike",
+        "rating_label": "倒讚",
+        "comment": "驗收：頁尾連結太多，建議分組。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:22:21+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "驗收：首頁搜尋欄位清楚好找。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-01T15:19:56+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "E2E：首頁搜尋欄位清楚，但頁尾連結偏多，建議分組。",
+        "coding": "待人工編碼"
+      }
+    ],
     "limit": 120,
-    "n": 0,
+    "n": 5,
     "note": "文字分類由組員人工編碼（P14／T-1）；報表不自動判斷語氣，coder 欄位保留空白＝待人工。"
   },
   "sql_notes": [
@@ -383,14 +310,14 @@
       "key": "kpi.events_total",
       "label": "KPI-1 事件總筆數",
       "orm": "UIEvent.objects.filter(test_phase=<phase>).count()（--phase all 時不篩）",
-      "sql": "SELECT COUNT(*) FROM railway_uievent;",
+      "sql": "SELECT COUNT(*) FROM railway_uievent WHERE test_phase = 'real';",
       "note": "一筆 event_id 一列；重送回報 duplicated，不新增列。"
     },
     {
       "key": "kpi.sessions_total",
       "label": "KPI-2 不同工作階段數",
       "orm": "UIEvent.objects.filter(...).aggregate(Count('session_id', distinct=True))",
-      "sql": "SELECT COUNT(DISTINCT session_id) FROM railway_uievent;",
+      "sql": "SELECT COUNT(DISTINCT session_id) FROM railway_uievent WHERE test_phase = 'real';",
       "note": "工作階段 ≠ 人數；同一 session 可跨頁產生多筆事件。"
     },
     {
@@ -411,42 +338,42 @@
       "key": "kpi.feedback_per_session",
       "label": "回饋率（回饋筆數÷工作階段數）",
       "orm": "feedback_total / sessions_total（本檔衍生比率）",
-      "sql": "SELECT (SELECT COUNT(*) FROM railway_feedback)::numeric / NULLIF((SELECT COUNT(DISTINCT session_id) FROM railway_uievent),0);",
+      "sql": "SELECT (SELECT COUNT(*) FROM railway_feedback)::numeric / NULLIF((SELECT COUNT(DISTINCT session_id) FROM railway_uievent WHERE test_phase = 'real'),0);",
       "note": "衍生指標；分子為回饋全表、分母為所選 phase 的工作階段，口徑已揭露。"
     },
     {
       "key": "fig1_daily",
       "label": "FIG-1 每日操作趨勢",
       "orm": "annotate(day=TruncDate('occurred_at')).values('day').annotate(Count('id'))",
-      "sql": "SELECT (occurred_at AT TIME ZONE 'Asia/Taipei')::date AS day, COUNT(*) FROM railway_uievent GROUP BY 1 ORDER BY 1;",
+      "sql": "SELECT (occurred_at AT TIME ZONE 'Asia/Taipei')::date AS day, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY 1 ORDER BY 1;",
       "note": "只列有事件的日期，不補 0；時區 Asia/Taipei。"
     },
     {
       "key": "fig2_event_types",
       "label": "FIG-2 事件類型排行（9 種固定順序）",
       "orm": "values('event_type').annotate(Count('id'))，缺的補 0",
-      "sql": "SELECT event_type, COUNT(*) FROM railway_uievent GROUP BY event_type;",
+      "sql": "SELECT event_type, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY event_type;",
       "note": "順序凍結為契約 §2 的 9 種；總和＝KPI-1。"
     },
     {
       "key": "fig3_pages",
       "label": "FIG-4 各頁面操作次數（報告 P12）",
       "orm": "values('page_id').annotate(Count('id'))，頁名由 PAGE_LABELS 轉中文",
-      "sql": "SELECT page_id, COUNT(*) FROM railway_uievent GROUP BY page_id ORDER BY 2 DESC;",
+      "sql": "SELECT page_id, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY page_id ORDER BY 2 DESC;",
       "note": "事件數不是瀏覽次數；page_id 未列白名單者顯示「未識別頁面（<id>）」。"
     },
     {
       "key": "fig3_nav_targets",
       "label": "FIG-3（選配）入口與導覽排行",
       "orm": "filter(event_type='nav_click').values('target_id').annotate(Count('id'))[:8]",
-      "sql": "SELECT target_id, COUNT(*) FROM railway_uievent WHERE event_type='nav_click' GROUP BY target_id ORDER BY 2 DESC LIMIT 8;",
+      "sql": "SELECT target_id, COUNT(*) FROM railway_uievent WHERE event_type='nav_click' AND test_phase = 'real' GROUP BY target_id ORDER BY 2 DESC LIMIT 8;",
       "note": "只算 nav_click；第 9 名以後合併為「其他」。"
     },
     {
       "key": "fig4_duration",
       "label": "FIG-5 各頁面平均可見時間",
       "orm": "filter(event_type='page_duration')，逐筆 parse data.visible_ms 後平均÷1000",
-      "sql": "SELECT page_id, AVG(((data->>'visible_ms')::numeric)/1000.0) FROM railway_uievent WHERE event_type='page_duration' AND (data->>'visible_ms') ~ '^[0-9]+$' AND (data->>'visible_ms')::int > 0 GROUP BY page_id;",
+      "sql": "SELECT page_id, AVG(((data->>'visible_ms')::numeric)/1000.0) FROM railway_uievent WHERE event_type='page_duration' AND test_phase = 'real' AND (data->>'visible_ms') ~ '^[0-9]+$' AND (data->>'visible_ms')::int > 0 GROUP BY page_id;",
       "note": "只算可轉正整數的 visible_ms；無效值略過、不補 0；有效 n 逐頁標示。"
     },
     {
@@ -460,7 +387,7 @@
       "key": "cross_tab",
       "label": "頁面 × 事件類型交叉表（P15）",
       "orm": "values('page_id','event_type').annotate(Count('id'))",
-      "sql": "SELECT page_id, event_type, COUNT(*) FROM railway_uievent GROUP BY page_id, event_type;",
+      "sql": "SELECT page_id, event_type, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY page_id, event_type;",
       "note": "同一筆事件只落在一個 event_type 欄，列總和＝fig3_pages。"
     },
     {

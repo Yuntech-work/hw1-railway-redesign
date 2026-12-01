@@ -1,4 +1,3 @@
-{% load static %}
 {% comment %}
 HW2 回饋 UI（WS-3）：每頁 <main> 尾端的「這個頁面有幫助嗎？」區塊。
 
@@ -9,12 +8,9 @@ HW2 回饋 UI（WS-3）：每頁 <main> 尾端的「這個頁面有幫助嗎？�
 - 契約：docs/HW2_EVENT_CONTRACT.md §6 POST /api/feedback/
   （rating: like|dislike；comment 去頭尾空白後 1–2000 字）。
 
-樣式表載入說明：base.html（WS-0，非 WS-3 寫入範圍）目前只載入
-css/styles.css 與 css/app.css，未載入 feedback.css。因 WS-3 不得改 base.html，
-本 partial 以 <link> 自行載入；若 Lead 之後把這行移到 base.html <head>，
-可安全刪除下方 <link>（樣式不受影響）。
+樣式表載入：feedback.css 已由 base.html 的 <head> 統一載入（Lead 於 P3 整合時補上），
+本 partial 不再自行載入，避免重複 <link>（RV-4 N1）。
 {% endcomment %}
-<link rel="stylesheet" href="{% static 'css/feedback.css' %}">
 <section class="feedback" data-feedback-root hidden aria-labelledby="feedback-title">
   <div class="feedback__card">
     <div class="feedback__head">

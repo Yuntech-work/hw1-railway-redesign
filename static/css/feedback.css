@@ -99,6 +99,8 @@
 
 /* ---- 意見文字 ---- */
 .feedback__textarea { min-height: 128px; resize: vertical; }
+/* RV-4 N2：全域 focus-visible 規則未涵蓋 textarea，補上與按鈕一致的橘框。 */
+.feedback__textarea:focus-visible { outline: 3px solid #F08C00; outline-offset: 2px; }
 .feedback__meta {
   display: flex;
   align-items: baseline;

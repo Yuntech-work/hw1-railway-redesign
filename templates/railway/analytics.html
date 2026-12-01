@@ -28,6 +28,7 @@
     .kpi__label { font-size: var(--fs-xs); font-weight: 800; color: var(--c-text-2); }
     .kpi__value { font-size: var(--fs-xl); font-weight: 800; color: var(--c-primary-dark); font-variant-numeric: tabular-nums; line-height: 1.2; }
     .kpi__note { font-size: var(--fs-xs); color: var(--c-text-3); }
+    .kpi__note--phase { color: var(--c-text-2); border-top: 1px dashed var(--c-border); padding-top: 4px; margin-top: 2px; }
     .analytics__grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .chart-card--wide { grid-column: 1 / -1; }
     .chart-card .card__head { justify-content: space-between; }
@@ -117,16 +118,19 @@
         <span class="kpi__label">讚</span>
         <span class="kpi__value">{{ report.kpis.likes }}</span>
         <span class="kpi__note">Feedback rating=like｜單位：筆</span>
+        <span class="kpi__note kpi__note--phase">回饋表無 test_phase；本項為全表統計、不受 phase 篩選影響</span>
       </div>
       <div class="kpi">
         <span class="kpi__label">倒讚</span>
         <span class="kpi__value">{{ report.kpis.dislikes }}</span>
         <span class="kpi__note">Feedback rating=dislike｜單位：筆</span>
+        <span class="kpi__note kpi__note--phase">回饋表無 test_phase；本項為全表統計、不受 phase 篩選影響</span>
       </div>
       <div class="kpi kpi--rate">
         <span class="kpi__label">按讚率</span>
         <span class="kpi__value">{% if report.kpis.like_rate is not None %}{{ report.kpis.like_rate|floatformat:1 }}%{% else %}—{% endif %}</span>
         <span class="kpi__note">like ÷（like＋dislike）＝{{ report.kpis.likes }} ÷ {{ report.kpis.feedback_total }}｜無回饋時不顯示 0%</span>
+        <span class="kpi__note kpi__note--phase">回饋表無 test_phase；本項為全表統計、不受 phase 篩選影響</span>
       </div>
     </div>
   </section>
@@ -192,8 +196,8 @@
         <p class="chart-empty">尚無有效停留時間資料（N=0）</p>
         <p class="chart-caption">
           來源：Neon production／本頁 /analytics/｜資料區間：{{ report.durations.range.label }}｜
-          <b>有效 n={{ report.durations.valid_n }}</b> 筆（{{ report.durations.page_count }} 頁）｜單位：秒｜
-          口徑：只算 event_type=page_duration 且 data.visible_ms 可轉正整數的紀錄，平均÷1000、一位小數；<b>缺資料的頁面不補 0</b>。
+          <b>有效 n={{ report.durations.valid_n }}</b> 筆（{{ report.durations.page_count }} 頁）｜單位：秒（2 位小數）｜
+          口徑：只算 event_type=page_duration 且 data.visible_ms 可轉正整數的紀錄，平均÷1000、2 位小數；<b>缺資料的頁面不補 0</b>；空資料判定用有效 n（不是平均值是否為 0）。
         </p>
       </div>
     </article>
@@ -208,7 +212,7 @@
         <p class="chart-caption">
           來源：Neon production／本頁 /analytics/｜資料區間：{{ report.feedback_range.label }}｜
           <b>N={{ report.feedback.n }}</b> 筆回饋（{{ report.feedback.page_count }} 頁）｜單位：筆｜
-          口徑：Feedback group by page_id × rating，分母＝各頁 like＋dislike；<b>回饋表沒有 test_phase 欄位，phase 篩選不套用</b>。
+          口徑：Feedback group by page_id × rating，分母＝各頁 like＋dislike；<b>回饋表無 test_phase，為全表統計、不受 phase 篩選影響</b>。
         </p>
       </div>
     </article>

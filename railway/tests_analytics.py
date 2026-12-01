@@ -220,6 +220,32 @@ class AnalyticsTestCase(TestCase):
         self.assertEqual(dev["n"], 1)
         self.assertEqual(dev["avg_seconds"], 200.0)
 
+    def test_duration_below_one_second_is_not_empty(self):
+        # N1 邊界：平均 40ms＝0.04 秒，不可因四捨五入成 0 就被前端當成 N=0。
+        UIEvent.objects.create(
+            event_id="e18",
+            session_id=self.s1,
+            seq=18,
+            event_type="page_duration",
+            page_id="compare",
+            occurred_at=dt(2026, 12, 2, 9, 0),
+            ui_version="hw2-v1",
+            test_phase="real",
+            data={"visible_ms": 40},
+        )
+        report = self.phase_report("real")
+        rows = self.row_map(report["durations"]["rows"])
+        self.assertEqual(rows["compare"]["avg_seconds"], 0.04)
+        self.assertEqual(rows["compare"]["n"], 1)
+        self.assertEqual(report["durations"]["valid_n"], 5)
+        self.assertEqual(report["durations"]["page_count"], 4)
+        payload = analytics.chart_payload(report)
+        idx = payload["durations"]["labels"].index("班次比較")
+        self.assertEqual(payload["durations"]["values"][idx], 0.04)
+        self.assertEqual(payload["durations"]["n"][idx], 1)
+        # 前端 JS 以 n>0 判定：0.04 秒仍是有效資料（不得顯示「尚無資料」）
+        self.assertTrue(any(n > 0 for n in payload["durations"]["n"]))
+
     # ------------------------------------------------------- FIG-5 回饋比較
     def test_feedback_by_page_ratings_and_denominators(self):
         feedback = self.phase_report("real")["feedback"]
@@ -325,6 +351,12 @@ class AnalyticsTestCase(TestCase):
         self.assertIn('id="analytics-chart-data"', body)
         self.assertIn("事件數 ≠ 人數", body)
         self.assertIn("缺資料不補 0", body)
+        self.assertIn("回饋表無 test_phase", body)  # N3：讚／倒讚／按讚率 KPI 註記
+        self.assertIn("秒（2 位小數）", body)  # N1：FIG-4 圖說單位
+        self.assertIn('data-chart-switch="events_line"', body)  # RV-3 N6-①：chart_change 落點屬性
+        self.assertIn('data-chart-switch="events_bar"', body)
+        self.assertIn('data-track="chart_analytics"', body)
+        self.assertEqual(response["Cache-Control"], "no-store")  # RV-3 N6-④
         # 契約變更（2026-12-01）：/analytics/ 有 page_id，tracker 才會初始化並送 chart_change
         self.assertIn('name="page-id" content="analytics"', body)
         self.assertIn('data-track-enabled="1"', body)
@@ -397,6 +429,7 @@ class AnalyticsTestCase(TestCase):
         self.assertEqual(len(lines), 5)  # 標題 + 4 筆回饋
         self.assertIn("首頁導覽清楚，很快找到訂票入口", text)
         self.assertIn("home,首頁,like,讚", text)
+        self.assertEqual(response["Cache-Control"], "no-store")
 
     def test_staff_json_export(self):
         self.client.force_login(self.staff)

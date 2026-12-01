@@ -782,6 +782,9 @@
     var el = event.target && event.target.closest ? event.target.closest('button, a.btn, [role="button"]') : null;
     if (!el || isDebugUi(el)) return;
     if (el.closest('.nav') || el.closest('.appfoot') || el.matches('a.task')) return;
+    // 圖表切換由 chart_change 專責（[data-chart-switch]／[data-chart-select]，analytics.js），
+    // 不再重複記 button_click，避免 FIG-2 的按鈕次數被圖表切換墊高（RV-3 N2）。
+    if (el.closest('[data-chart-switch], [data-chart-select]')) return;
     var target = elementTargetId(el, 'btn_');
     // keepalive：表單送出鈕可能緊接著換頁，避免請求被中斷
     sendEvent('button_click', target, {}, { keepalive: true });

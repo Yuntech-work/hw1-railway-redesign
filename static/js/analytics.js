@@ -70,6 +70,17 @@
     return false;
   }
 
+  // FIG-4 的空資料判定必須用「有效 n > 0」，不能看平均秒數是否為 0：
+  // 平均 0.04 秒（2 位小數）仍是有效資料，用 values 加總會被誤判成 N=0。
+  function hasValidDuration(data) {
+    var ns = data && data.n ? data.n : [];
+    for (var i = 0; i < ns.length; i += 1) {
+      if (Number(ns[i]) > 0) return true;
+    }
+    // 舊 payload 沒有 n 時才退回看數值（新 payload 一律帶 n）
+    return !ns.length && hasSeries(data && data.values);
+  }
+
   function fontFamily() {
     try {
       var css = window.getComputedStyle(document.body).fontFamily;
@@ -278,7 +289,7 @@
   function renderDurations(data) {
     var canvas = document.getElementById('durationChart');
     if (!canvas) return;
-    if (!hasSeries(data.values)) {
+    if (!hasValidDuration(data)) {
       setCardEmpty(canvas, '尚無有效停留時間資料（N=0）');
       return;
     }
@@ -305,7 +316,8 @@
               label: function (context) {
                 var idx = context.dataIndex;
                 var n = ns[idx] !== undefined ? ns[idx] : '—';
-                return (context.label || '') + '：' + context.parsed.x + ' 秒（有效 n=' + n + '）';
+                var seconds = Number(context.parsed.x);
+                return (context.label || '') + '：' + (isNaN(seconds) ? context.parsed.x : seconds.toFixed(2)) + ' 秒（有效 n=' + n + '）';
               }
             }
           }

@@ -146,7 +146,8 @@ def _format_rate(rate):
 
 
 def _format_seconds(seconds):
-    return f"{seconds:.1f}"
+    # N1：平均不足 0.05 秒時，一位小數會變成 0.0；改用 2 位小數（圖表同樣以 2 位小數輸出）
+    return f"{seconds:.2f}"
 
 
 # --------------------------------------------------------------------------- #
@@ -308,7 +309,7 @@ def average_visible_time(phase=DEFAULT_PHASE):
             {
                 "page_id": page_id,
                 "label": page_label(page_id),
-                "avg_seconds": round(avg_ms / 1000.0, 1),
+                "avg_seconds": round(avg_ms / 1000.0, 2),
                 "n": bucket["n"],
                 "total_ms": bucket["total_ms"],
             }
