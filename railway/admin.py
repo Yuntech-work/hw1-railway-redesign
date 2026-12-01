@@ -9,6 +9,7 @@ from .models import (
     CarriageType,
     FareRule,
     FavoriteRoute,
+    Feedback,
     Member,
     Passenger,
     SavedPassenger,
@@ -19,6 +20,7 @@ from .models import (
     TrainType,
     Trip,
     TripCarriage,
+    UIEvent,
 )
 from .services import cancel_booking
 
@@ -240,3 +242,62 @@ class FavoriteRouteAdmin(admin.ModelAdmin):
     list_display = ("member", "origin", "destination", "created_at")
     search_fields = ("member__username", "origin__name", "destination__name")
     autocomplete_fields = ("member", "origin", "destination")
+
+
+@admin.register(UIEvent)
+class UIEventAdmin(admin.ModelAdmin):
+    """HW2 使用者行為事件：唯讀，避免人工修改造成統計失真。"""
+
+    list_display = (
+        "occurred_at",
+        "event_type",
+        "page_id",
+        "target_id",
+        "session_id",
+        "seq",
+        "test_phase",
+        "ui_version",
+        "created_at",
+    )
+    list_filter = ("event_type", "page_id", "test_phase", "ui_version")
+    search_fields = ("event_id", "session_id", "target_id", "page_id")
+    date_hierarchy = "occurred_at"
+    ordering = ("-occurred_at", "-id")
+    list_per_page = 50
+    readonly_fields = [field.name for field in UIEvent._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(Feedback)
+class FeedbackAdmin(admin.ModelAdmin):
+    """HW2 頁面回饋：唯讀，僅供統計核對與意見彙整。"""
+
+    list_display = ("created_at", "page_id", "rating", "comment_short")
+    list_filter = ("rating", "page_id")
+    search_fields = ("comment", "page_id")
+    date_hierarchy = "created_at"
+    ordering = ("-created_at",)
+    list_per_page = 50
+    readonly_fields = [field.name for field in Feedback._meta.fields]
+
+    @admin.display(description="意見（節錄）")
+    def comment_short(self, obj):
+        text = (obj.comment or "").replace("\n", " ").strip()
+        return text[:40] + ("…" if len(text) > 40 else "")
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
+
+    def has_delete_permission(self, request, obj=None):
+        return False

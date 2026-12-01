@@ -1,0 +1,173 @@
+/* ============================================================
+   HW2 WS-3：頁面回饋 UI（.feedback）
+   配對：templates/partials/_feedback.html、static/js/feedback.js
+   沿用 static/css/styles.css 的設計變數與 app.css 的元件慣例：
+   品牌藍 #0B4F8F（--c-primary）、行動橘 #C43E06（--c-accent）、
+   --tap 48px 最小點擊高度、.card／.btn／.field／.input 風格。
+   不覆寫任何既有元件樣式。
+   ============================================================ */
+
+/* 掛載點（base.html 的 #feedback-mount 位於 <main> 直下，與 .main 同寬對齊） */
+.feedback-slot {
+  width: 100%;
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: 0 var(--sp-5) var(--sp-8);
+}
+
+.feedback { display: block; }
+.feedback[hidden],
+.feedback__form[hidden] { display: none !important; }
+
+.feedback__card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-left: 5px solid var(--c-primary);
+  border-radius: var(--r-lg);
+  box-shadow: var(--sh-1);
+  padding: var(--sp-5);
+}
+.feedback[data-state="done"] .feedback__card { border-left-color: var(--c-success); }
+
+.feedback__head { margin-bottom: var(--sp-4); }
+.feedback__title {
+  font-size: calc(var(--fs-lg) * var(--font-scale));
+  margin-bottom: var(--sp-1);
+}
+.feedback__sub {
+  color: var(--c-text-2);
+  font-size: calc(var(--fs-sm) * var(--font-scale));
+  max-width: 68ch;
+}
+
+/* ---- 評分（讚／倒讚） ---- */
+.feedback__fieldset {
+  border: 0;
+  margin: 0 0 var(--sp-4);
+  padding: 0;
+  min-width: 0;
+}
+.feedback__legend {
+  padding: 0;
+  margin-bottom: var(--sp-2);
+  font-weight: 700;
+  font-size: calc(var(--fs-sm) * var(--font-scale));
+}
+.feedback__req { color: var(--c-error); font-weight: 800; margin-left: 2px; }
+
+.feedback__ratings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--sp-3);
+  max-width: 560px;
+}
+.feedback__rate {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 6px var(--sp-4);
+  font-family: inherit;
+  font-size: calc(var(--fs-md) * var(--font-scale));
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+  color: var(--c-text);
+  background: var(--c-surface);
+  border: 2px solid var(--c-border-strong);
+  border-radius: var(--r-md);
+  cursor: pointer;
+  transition: background .12s ease, border-color .12s ease, color .12s ease;
+}
+.feedback__rate:hover:not(:disabled) {
+  background: var(--c-primary-light);
+  border-color: var(--c-primary);
+}
+.feedback__rate[aria-pressed="true"] {
+  background: var(--c-primary);
+  border-color: var(--c-primary);
+  color: #fff;
+}
+.feedback__rate[aria-pressed="true"]:hover:not(:disabled) {
+  background: var(--c-primary-dark);
+  border-color: var(--c-primary-dark);
+}
+.feedback__rate:disabled { cursor: not-allowed; opacity: .62; }
+.feedback__rate:focus-visible { outline: 3px solid #F08C00; outline-offset: 3px; }
+.feedback__emoji { font-size: 1.1em; line-height: 1; }
+
+/* ---- 意見文字 ---- */
+.feedback__textarea { min-height: 128px; resize: vertical; }
+.feedback__meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+.feedback__counter {
+  color: var(--c-text-2);
+  font-size: calc(var(--fs-xs) * var(--font-scale));
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.feedback__counter[data-full="true"] { color: var(--c-warn); }
+
+/* ---- 送出 ---- */
+.feedback__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-top: var(--sp-4);
+}
+.feedback__submit { min-width: 172px; }
+
+/* ---- 狀態區（role="status" aria-live="polite"） ---- */
+.feedback__status {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-3) var(--sp-4);
+  border-left: 5px solid transparent;
+  border-radius: var(--r-md);
+  font-size: calc(var(--fs-sm) * var(--font-scale));
+  font-weight: 700;
+}
+.feedback__status:empty { display: none; }
+.feedback__status[data-state="error"] {
+  background: var(--c-error-light);
+  color: var(--c-error);
+  border-left-color: var(--c-error);
+}
+.feedback__status[data-state="success"] {
+  background: var(--c-success-light);
+  color: var(--c-success);
+  border-left-color: var(--c-success);
+}
+.feedback__status[data-state="info"] {
+  background: var(--c-primary-light);
+  color: var(--c-primary-dark);
+  border-left-color: var(--c-primary);
+}
+.feedback__status:focus { outline: none; }
+
+/* 大字模式：文字放大後讓按鈕換行時仍保持 44px 以上的點擊區 */
+body[data-fontscale="lg"] .feedback__rate { padding: 8px var(--sp-3); }
+
+/* ---- 響應式（對齊 styles.css 的 .main 斷點） ---- */
+@media (max-width: 980px) {
+  .feedback-slot { padding: 0 var(--sp-4) var(--sp-7); }
+}
+@media (max-width: 640px) {
+  .feedback__card { padding: var(--sp-4); border-radius: var(--r-md); }
+  .feedback__title { font-size: calc(var(--fs-md) * var(--font-scale)); }
+}
+@media (max-width: 440px) {
+  .feedback__ratings { grid-template-columns: 1fr; }
+  .feedback__submit { width: 100%; }
+}
+
+@media print {
+  .feedback-slot { display: none !important; }
+}

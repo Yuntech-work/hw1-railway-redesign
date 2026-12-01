@@ -1,7 +1,7 @@
 from django.contrib.auth import views as auth_views
 from django.urls import path
 
-from . import views
+from . import analytics_views, tracking_api, views
 from .forms import LoginForm
 
 app_name = "railway"
@@ -21,6 +21,11 @@ urlpatterns = [
     path("status/", views.status_page, name="status"),
     path("api/stations/", views.station_search, name="station_search"),
     path("healthz/", views.health, name="health"),
+    # HW2：事件與回饋 API（WS-1 實作；WS-0 為 501 骨架）
+    path("api/events/", tracking_api.api_events, name="api_events"),
+    path("api/feedback/", tracking_api.api_feedback, name="api_feedback"),
+    # HW2：統計視覺化（WS-4 實作；WS-0 為 501 骨架）
+    path("analytics/", analytics_views.analytics_page, name="analytics"),
     path(
         "accounts/login/",
         auth_views.LoginView.as_view(

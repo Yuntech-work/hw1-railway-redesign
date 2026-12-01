@@ -1,0 +1,299 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}行為統計分析｜臺鐵乘車資訊服務{% endblock %}
+
+{% block extra_head %}
+  <meta name="robots" content="noindex">
+  <style>
+    .analytics { display: flex; flex-direction: column; gap: var(--sp-5); }
+    .analytics__toolbar {
+      display: flex; gap: var(--sp-3); flex-wrap: wrap; align-items: center;
+      justify-content: space-between;
+      background: var(--c-surface); border: 1px solid var(--c-border);
+      border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4);
+    }
+    .analytics__toolbar .chips { gap: var(--sp-2); }
+    .analytics__toolbar-label { font-size: var(--fs-xs); font-weight: 800; color: var(--c-text-2); margin-right: var(--sp-1); }
+    .analytics__kpis {
+      display: grid; gap: var(--sp-3);
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .kpi {
+      background: var(--c-surface); border: 1px solid var(--c-border);
+      border-radius: var(--r-lg); padding: var(--sp-4);
+      display: flex; flex-direction: column; gap: 4px; box-shadow: var(--sh-1);
+    }
+    .kpi--rate { border-color: var(--c-primary); background: var(--c-primary-light); }
+    .kpi__label { font-size: var(--fs-xs); font-weight: 800; color: var(--c-text-2); }
+    .kpi__value { font-size: var(--fs-xl); font-weight: 800; color: var(--c-primary-dark); font-variant-numeric: tabular-nums; line-height: 1.2; }
+    .kpi__note { font-size: var(--fs-xs); color: var(--c-text-3); }
+    .analytics__grid { display: grid; gap: var(--sp-4); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .chart-card--wide { grid-column: 1 / -1; }
+    .chart-card .card__head { justify-content: space-between; }
+    .chart-card .card__body { padding: var(--sp-4) var(--sp-5) var(--sp-5); }
+    .chart-wrap { position: relative; height: 280px; }
+    .chart-wrap--tall { height: 320px; }
+    .chart-caption {
+      margin: var(--sp-3) 0 0; padding-top: var(--sp-3);
+      border-top: 1px dashed var(--c-border);
+      font-size: var(--fs-xs); color: var(--c-text-2); line-height: 1.8;
+    }
+    .chart-caption b { color: var(--c-text); }
+    .chart-empty {
+      display: none; margin-top: var(--sp-3);
+      font-size: var(--fs-sm); font-weight: 700; color: var(--c-text-2);
+    }
+    .chart-card.is-empty .chart-empty { display: block; }
+    .chart-card.is-empty .chart-wrap { height: 120px; }
+    .seg--sm button { min-height: 38px; padding: 0 var(--sp-3); font-size: var(--fs-xs); }
+    .analytics__summary { margin: 0; display: flex; flex-direction: column; gap: var(--sp-3); }
+    .analytics__summary-row { display: grid; grid-template-columns: 200px 1fr; gap: var(--sp-3); align-items: start; }
+    .analytics__summary-row dt { font-weight: 800; color: var(--c-text-2); font-size: var(--fs-sm); }
+    .analytics__summary-row dd { margin: 0; font-size: var(--fs-sm); }
+    .analytics__summary-row.is-cautious dd { color: var(--c-warn); }
+    .analytics__staff .card__head { justify-content: space-between; }
+    .analytics__comment { white-space: pre-wrap; word-break: break-word; max-width: 52ch; }
+    .analytics__hint { font-size: var(--fs-sm); color: var(--c-text-2); }
+    @media (max-width: 900px) {
+      .analytics__kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .analytics__grid { grid-template-columns: 1fr; }
+      .chart-card--wide { grid-column: auto; }
+    }
+    @media (max-width: 560px) {
+      .analytics__kpis { grid-template-columns: 1fr; }
+      .analytics__summary-row { grid-template-columns: 1fr; gap: 4px; }
+    }
+  </style>
+{% endblock %}
+
+{% block content %}
+<div class="main analytics">
+  <div>
+    <h1 class="page-title">行為統計分析</h1>
+    <p class="page-sub">
+      本頁為公開唯讀聚合區：四項 KPI、五張圖與規則式摘要，資料來自本站事件追蹤（UIEvent）與頁面回饋（Feedback）。
+      不含任何意見原文、姓名、Email、搜尋原文、session_id 或 event_id；意見原文與匯出只在 <b>staff</b> 完整區出現。
+    </p>
+  </div>
+
+  <div class="analytics__toolbar">
+    <div class="chips" role="group" aria-label="資料階段篩選">
+      <span class="analytics__toolbar-label">資料階段</span>
+      {% for item in phase_filters %}
+        <a class="chip" href="?phase={{ item.value }}" {% if item.active %}aria-pressed="true" aria-current="true"{% else %}aria-pressed="false"{% endif %}>{{ item.label }}</a>
+      {% endfor %}
+    </div>
+    <p class="text-small muted mb-0">
+      目前：<b>{{ phase_label }}</b>｜產生時間 {{ report.generated_at }}｜
+      {% if phase == 'all' %}不篩 test_phase{% else %}只計 test_phase={{ phase }} 的事件{% endif %}
+    </p>
+  </div>
+
+  {% if not report.has_data %}
+    <div class="alert alert--info" role="status" data-analytics-empty>
+      <div class="alert__title">尚無資料</div>
+      <div class="alert__body">
+        所選階段目前沒有任何事件或回饋紀錄（N=0）。統計頁照實留空、<b>缺資料不補 0</b>，不會顯示示意數字；
+        可切換到 <a href="?phase=all">全部階段</a> 或等開始收資料後再回來看。
+      </div>
+    </div>
+  {% endif %}
+
+  <section aria-label="重點指標（KPI）">
+    <h2 class="section-title">KPI</h2>
+    <div class="analytics__kpis">
+      <div class="kpi">
+        <span class="kpi__label">事件總筆數</span>
+        <span class="kpi__value">{{ report.kpis.events_total }}</span>
+        <span class="kpi__note">COUNT(*) UIEvent｜單位：筆</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__label">工作階段數</span>
+        <span class="kpi__value">{{ report.kpis.sessions_total }}</span>
+        <span class="kpi__note">COUNT(DISTINCT session_id)｜工作階段 ≠ 人數</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__label">讚</span>
+        <span class="kpi__value">{{ report.kpis.likes }}</span>
+        <span class="kpi__note">Feedback rating=like｜單位：筆</span>
+      </div>
+      <div class="kpi">
+        <span class="kpi__label">倒讚</span>
+        <span class="kpi__value">{{ report.kpis.dislikes }}</span>
+        <span class="kpi__note">Feedback rating=dislike｜單位：筆</span>
+      </div>
+      <div class="kpi kpi--rate">
+        <span class="kpi__label">按讚率</span>
+        <span class="kpi__value">{% if report.kpis.like_rate is not None %}{{ report.kpis.like_rate|floatformat:1 }}%{% else %}—{% endif %}</span>
+        <span class="kpi__note">like ÷（like＋dislike）＝{{ report.kpis.likes }} ÷ {{ report.kpis.feedback_total }}｜無回饋時不顯示 0%</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="analytics__grid" aria-label="統計圖表">
+    <article class="card chart-card chart-card--wide {% if not report.daily.rows %}is-empty{% endif %}" id="fig1">
+      <div class="card__head">
+        <h2 class="card__title">FIG-1 每日操作趨勢</h2>
+        <div class="seg seg--sm" role="group" aria-label="每日操作趨勢圖表型態切換">
+          <button type="button" data-chart-switch="events_line" data-track="chart_analytics" aria-pressed="true">折線圖</button>
+          <button type="button" data-chart-switch="events_bar" data-track="chart_analytics" aria-pressed="false">長條圖</button>
+        </div>
+      </div>
+      <div class="card__body">
+        <div class="chart-wrap">
+          <canvas id="dailyEventsChart" role="img" aria-label="每日操作趨勢圖：依日期分組的事件筆數"></canvas>
+        </div>
+        <p class="chart-empty">尚無資料（N=0）</p>
+        <p class="chart-caption">
+          來源：Neon production／本頁 /analytics/｜資料區間：{{ report.event_range.label }}｜
+          <b>N={{ report.daily.n }}</b> 筆事件｜單位：筆／日｜
+          口徑：TruncDate(occurred_at) 依 Asia/Taipei 日期分組；只列有資料的日期，不補 0。
+        </p>
+      </div>
+    </article>
+
+    <article class="card chart-card {% if not report.event_types.n %}is-empty{% endif %}" id="fig2">
+      <div class="card__head"><h2 class="card__title">FIG-2 事件類型排行</h2></div>
+      <div class="card__body">
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="eventTypeChart" role="img" aria-label="事件類型排行長條圖：九種事件各自的筆數"></canvas>
+        </div>
+        <p class="chart-empty">尚無資料（N=0）</p>
+        <p class="chart-caption">
+          來源：Neon production／本頁 /analytics/｜資料區間：{{ report.event_range.label }}｜
+          <b>N={{ report.event_types.n }}</b> 筆事件｜單位：筆｜
+          口徑：group by event_type，依契約九種固定順序，缺的補 0；合計＝KPI-1。
+        </p>
+      </div>
+    </article>
+
+    <article class="card chart-card {% if not report.pages.rows %}is-empty{% endif %}" id="fig3">
+      <div class="card__head"><h2 class="card__title">FIG-3 各頁面操作次數</h2></div>
+      <div class="card__body">
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="pageChart" role="img" aria-label="各頁面操作次數長條圖：依 page_id 分組的事件筆數"></canvas>
+        </div>
+        <p class="chart-empty">尚無資料（N=0）</p>
+        <p class="chart-caption">
+          來源：Neon production／本頁 /analytics/｜資料區間：{{ report.event_range.label }}｜
+          <b>N={{ report.pages.n }}</b> 筆事件／{{ report.pages.page_count }} 個頁面｜單位：筆｜
+          口徑：group by page_id（中文頁名對照），是<b>事件數不是瀏覽次數、更不是人數</b>。
+        </p>
+      </div>
+    </article>
+
+    <article class="card chart-card {% if not report.durations.rows %}is-empty{% endif %}" id="fig4">
+      <div class="card__head"><h2 class="card__title">FIG-4 各頁面平均可見時間</h2></div>
+      <div class="card__body">
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="durationChart" role="img" aria-label="各頁面平均可見時間長條圖：單位秒"></canvas>
+        </div>
+        <p class="chart-empty">尚無有效停留時間資料（N=0）</p>
+        <p class="chart-caption">
+          來源：Neon production／本頁 /analytics/｜資料區間：{{ report.durations.range.label }}｜
+          <b>有效 n={{ report.durations.valid_n }}</b> 筆（{{ report.durations.page_count }} 頁）｜單位：秒｜
+          口徑：只算 event_type=page_duration 且 data.visible_ms 可轉正整數的紀錄，平均÷1000、一位小數；<b>缺資料的頁面不補 0</b>。
+        </p>
+      </div>
+    </article>
+
+    <article class="card chart-card {% if not report.feedback.rows %}is-empty{% endif %}" id="fig5">
+      <div class="card__head"><h2 class="card__title">FIG-5 各頁面回饋比較</h2></div>
+      <div class="card__body">
+        <div class="chart-wrap chart-wrap--tall">
+          <canvas id="feedbackChart" role="img" aria-label="各頁面回饋比較分組長條圖：讚與倒讚筆數"></canvas>
+        </div>
+        <p class="chart-empty">尚無回饋資料（N=0）</p>
+        <p class="chart-caption">
+          來源：Neon production／本頁 /analytics/｜資料區間：{{ report.feedback_range.label }}｜
+          <b>N={{ report.feedback.n }}</b> 筆回饋（{{ report.feedback.page_count }} 頁）｜單位：筆｜
+          口徑：Feedback group by page_id × rating，分母＝各頁 like＋dislike；<b>回饋表沒有 test_phase 欄位，phase 篩選不套用</b>。
+        </p>
+      </div>
+    </article>
+  </section>
+
+  <section class="card" aria-label="規則式摘要">
+    <div class="card__head"><h2 class="card__title">規則式摘要（analysis_results）</h2></div>
+    <div class="card__body">
+      <dl class="analytics__summary">
+        {% for item in report.summary %}
+          <div class="analytics__summary-row{% if item.insufficient %} is-cautious{% endif %}">
+            <dt>{{ item.label }}</dt>
+            <dd>
+              {{ item.text }}
+              {% if item.insufficient %}<span class="badge badge--pending">樣本不足</span>{% endif %}
+            </dd>
+          </div>
+        {% endfor %}
+      </dl>
+      <p class="text-small muted" style="margin:var(--sp-4) 0 0">
+        摘要由本頁依當下資料以固定規則即時產生，非人工撰寫、也不是 AI 生成數字；口徑與各圖圖說相同。
+      </p>
+    </div>
+  </section>
+
+  <section class="alert alert--info" aria-label="判讀提醒">
+    <div class="alert__title">判讀提醒</div>
+    <div class="alert__body">
+      <ul style="margin:0;padding-left:1.2em">
+        <li>{{ limitations.event_not_person }}</li>
+        <li>{{ limitations.no_zero_fill }}</li>
+        <li>{{ limitations.feedback_no_phase }}</li>
+        <li>{{ limitations.small_sample }}</li>
+      </ul>
+    </div>
+  </section>
+
+  {% if is_staff_viewer %}
+    <section class="card analytics__staff" aria-label="staff 完整區">
+      <div class="card__head">
+        <h2 class="card__title">完整區（僅 staff）：回饋意見列表</h2>
+        <div class="btn-row">
+          <a class="btn btn--ghost" href="?phase={{ phase }}&amp;export=csv">匯出 CSV（UTF-8 BOM）</a>
+          <a class="btn btn--ghost" href="?phase={{ phase }}&amp;export=json">匯出 JSON</a>
+        </div>
+      </div>
+      <div class="card__body">
+        <p class="analytics__hint">
+          最新 {{ feedback_rows|length }} 筆（頁面最多列 {{ feedback_list_limit }} 筆；匯出檔含全部 {{ report.kpis.feedback_total }} 筆）。
+          匯出需 staff 權限，匿名或一般會員請求會回 403。
+        </p>
+        {% if feedback_rows %}
+          <div class="table-wrap" style="margin-top:var(--sp-3)">
+            <table class="table">
+              <thead>
+                <tr><th>時間</th><th>頁面</th><th>評分</th><th>意見</th></tr>
+              </thead>
+              <tbody>
+                {% for row in feedback_rows %}
+                  <tr>
+                    <td class="nowrap">{{ row.created_at|date:"Y/m/d H:i" }}</td>
+                    <td>{{ row.page_label }}<br><span class="text-small muted">{{ row.page_id }}</span></td>
+                    <td><span class="badge {% if row.rating == 'like' %}badge--paid{% else %}badge--cancelled{% endif %}">{{ row.rating_label }}</span></td>
+                    <td class="analytics__comment">{{ row.comment|default:"—" }}</td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        {% else %}
+          <p class="empty__title" style="margin-top:var(--sp-3)">尚無回饋</p>
+        {% endif %}
+      </div>
+    </section>
+  {% else %}
+    <p class="text-small muted">
+      意見原文、回饋列表與 CSV／JSON 匯出只在 staff 完整區顯示（需以管理員帳號登入）；公開區只提供上面的聚合數字。
+    </p>
+  {% endif %}
+</div>
+
+{{ chart_data|json_script:"analytics-chart-data" }}
+{% endblock %}
+
+{% block extra_js %}
+  <script src="{% static 'vendor/chart.umd.min.js' %}"></script>
+  <script src="{% static 'js/analytics.js' %}"></script>
+{% endblock %}

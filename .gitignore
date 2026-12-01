@@ -10,12 +10,19 @@ venv/
 db.sqlite3
 staticfiles/
 
+# 課程原始素材與機密（sources/hw2 內含 19 組互訪網址，禁止入版控）
+sources/
+output/~$*
+
 # Local secrets and Neon context
 .env
 .env.local
 .env.*.local
 .neon/
 .neon
+
+# 開發驗證截圖（不是課程佐證；課程佐證在 evidence/）
+build/dev-shots/
 
 # OS
 .DS_Store

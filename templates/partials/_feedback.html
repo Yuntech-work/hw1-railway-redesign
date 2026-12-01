@@ -1,0 +1,61 @@
+{% load static %}
+{% comment %}
+HW2 回饋 UI（WS-3）：每頁 <main> 尾端的「這個頁面有幫助嗎？」區塊。
+
+- 由 base.html 的 #feedback-mount（<main> 直下）include，每頁一份。
+- 預設 hidden，feedback.js 取得有效 page_id 並初始化成功後才移除 hidden，
+  因此沒有 JS 或不在契約 §3 白名單的頁面不會出現無法運作的按鈕。
+- page_id 來源：#feedback-mount[data-page-id]，其次 <meta name="page-id">。
+- 契約：docs/HW2_EVENT_CONTRACT.md §6 POST /api/feedback/
+  （rating: like|dislike；comment 去頭尾空白後 1–2000 字）。
+
+樣式表載入說明：base.html（WS-0，非 WS-3 寫入範圍）目前只載入
+css/styles.css 與 css/app.css，未載入 feedback.css。因 WS-3 不得改 base.html，
+本 partial 以 <link> 自行載入；若 Lead 之後把這行移到 base.html <head>，
+可安全刪除下方 <link>（樣式不受影響）。
+{% endcomment %}
+<link rel="stylesheet" href="{% static 'css/feedback.css' %}">
+<section class="feedback" data-feedback-root hidden aria-labelledby="feedback-title">
+  <div class="feedback__card">
+    <div class="feedback__head">
+      <h2 class="feedback__title" id="feedback-title">這個頁面有幫助嗎？</h2>
+      <p class="feedback__sub">你的回饋會用來改善這個介面；只會記錄評分與意見文字，不會收集姓名、Email 等個人資料。</p>
+    </div>
+
+    <form class="feedback__form" data-feedback-form data-track="form_feedback" novalidate>
+      <fieldset class="feedback__fieldset">
+        <legend class="feedback__legend">
+          整體評價<span class="feedback__req" aria-hidden="true">*</span><span class="sr-only">（必選）</span>
+        </legend>
+        <div class="feedback__ratings">
+          <button type="button" class="feedback__rate" data-rating="like" data-track="btn_feedback_like" aria-pressed="false">
+            <span class="feedback__emoji" aria-hidden="true">👍</span><span>有幫助</span>
+          </button>
+          <button type="button" class="feedback__rate" data-rating="dislike" data-track="btn_feedback_dislike" aria-pressed="false">
+            <span class="feedback__emoji" aria-hidden="true">👎</span><span>沒幫助</span>
+          </button>
+        </div>
+      </fieldset>
+
+      <div class="field feedback__comment">
+        <label class="field__label" for="feedback-comment">
+          意見回饋<span class="feedback__req" aria-hidden="true">*</span><span class="sr-only">（必填）</span>
+        </label>
+        <textarea class="input feedback__textarea" id="feedback-comment" name="comment" rows="4" maxlength="2000" data-track="field_feedback_comment"
+                  placeholder="請描述你使用這個頁面時遇到的問題或想法…"
+                  aria-describedby="feedback-hint" aria-required="true"></textarea>
+        <div class="feedback__meta">
+          <span class="field__hint" id="feedback-hint">必填，1–2000 字；送出後即無法修改。</span>
+          <span class="feedback__counter" data-feedback-counter aria-hidden="true">0/2000</span>
+        </div>
+      </div>
+
+      <div class="feedback__actions">
+        <button type="submit" class="btn btn--primary feedback__submit" data-feedback-submit data-track="btn_feedback_submit">送出回饋</button>
+        <span class="field__hint">送出後表單會收合，不會重複送出。</span>
+      </div>
+    </form>
+
+    <p class="feedback__status" data-feedback-status role="status" aria-live="polite" tabindex="-1"></p>
+  </div>
+</section>

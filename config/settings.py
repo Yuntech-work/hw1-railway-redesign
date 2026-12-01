@@ -80,6 +80,13 @@ WSGI_APPLICATION = "config.wsgi.application"
 ASGI_APPLICATION = "config.asgi.application"
 
 DATABASE_URL = os.getenv("DATABASE_URL", "").strip()
+# D7：開發／測試可切到 Neon hw2-dev 分支，避免測試資料污染 production 統計。
+# 用法：HW2_USE_DEV_DB=1 且 .env.local 內有 HW2_DEV_DATABASE_URL=<hw2-dev 連線字串>。
+if env_bool("HW2_USE_DEV_DB", False):
+    DEV_DATABASE_URL = os.getenv("HW2_DEV_DATABASE_URL", "").strip()
+    if not DEV_DATABASE_URL:
+        raise ImproperlyConfigured("HW2_USE_DEV_DB=1 但 HW2_DEV_DATABASE_URL 未設定（請在 .env.local 補上）。")
+    DATABASE_URL = DEV_DATABASE_URL
 if not DATABASE_URL and not DEBUG:
     raise ImproperlyConfigured(
         "DATABASE_URL is required when DEBUG=0. Set it in Render (or .env.local for local production checks)."

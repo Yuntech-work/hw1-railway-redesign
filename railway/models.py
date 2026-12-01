@@ -459,3 +459,75 @@ class FavoriteRoute(models.Model):
 
     def __str__(self):
         return f"{self.member}: {self.origin}→{self.destination}"
+
+
+class UIEvent(models.Model):
+    """使用者介面行為事件（HW2）。欄位契約見 docs/HW2_EVENT_CONTRACT.md，凍結後不得自創名稱。"""
+
+    EVENT_TYPE_CHOICES = [
+        ("page_view", "頁面瀏覽"),
+        ("nav_click", "導覽點擊"),
+        ("button_click", "按鈕點擊"),
+        ("search", "搜尋"),
+        ("filter_change", "篩選變更"),
+        ("chart_change", "圖表切換"),
+        ("page_duration", "頁面停留"),
+        ("form_invalid", "表單驗證失敗"),
+        ("form_validated", "表單驗證通過"),
+    ]
+    TEST_PHASE_CHOICES = [
+        ("dev", "開發"),
+        ("acceptance", "驗收"),
+        ("real", "真實"),
+    ]
+
+    event_id = models.CharField("事件唯一碼", max_length=64, unique=True)
+    session_id = models.CharField("工作階段 ID", max_length=64, db_index=True)
+    seq = models.PositiveIntegerField("工作階段內序號")
+    event_type = models.CharField("事件類型", max_length=32, choices=EVENT_TYPE_CHOICES, db_index=True)
+    page_id = models.CharField("頁面代碼", max_length=32, db_index=True)
+    target_id = models.CharField("目標元件", max_length=64, blank=True, default="")
+    occurred_at = models.DateTimeField("發生時間", db_index=True)
+    ui_version = models.CharField("介面版本", max_length=32, blank=True, default="")
+    test_phase = models.CharField("測試階段", max_length=16, choices=TEST_PHASE_CHOICES, blank=True, default="")
+    data = models.JSONField("附加資料", default=dict, blank=True)
+    created_at = models.DateTimeField("建立時間", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-occurred_at", "-id"]
+        verbose_name = "使用者行為事件"
+        verbose_name_plural = "使用者行為事件"
+        indexes = [
+            models.Index(fields=["event_type", "occurred_at"], name="uievent_type_time_idx"),
+            models.Index(fields=["page_id", "occurred_at"], name="uievent_page_time_idx"),
+            models.Index(fields=["session_id", "seq"], name="uievent_session_seq_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.occurred_at:%Y-%m-%d %H:%M:%S} {self.event_type} / {self.page_id}"
+
+
+class Feedback(models.Model):
+    """頁面回饋（HW2）：讚／倒讚＋文字意見，綁 page_id。"""
+
+    RATING_CHOICES = [
+        ("like", "讚"),
+        ("dislike", "倒讚"),
+    ]
+
+    page_id = models.CharField("頁面代碼", max_length=32, db_index=True)
+    rating = models.CharField("評分", max_length=8, choices=RATING_CHOICES, db_index=True)
+    comment = models.TextField("意見", blank=True, default="")
+    created_at = models.DateTimeField("建立時間", auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        verbose_name = "頁面回饋"
+        verbose_name_plural = "頁面回饋"
+        indexes = [
+            models.Index(fields=["page_id", "rating"], name="feedback_page_rating_idx"),
+        ]
+
+    def __str__(self):
+        return f"{self.page_id} / {self.get_rating_display()}"
+
