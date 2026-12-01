@@ -109,7 +109,7 @@
 | WS-2 前端追蹤 | **done（node --check OK、9 事件瀏覽器實測、RV-2 PASS 0 blocking）；task-2 completed** | ws2-tracker | 2026-12-01 23:10 |
 | WS-3 回饋 UI | **done（node --check OK、四情境＋真實 API 200、Lead 實測 Feedback #1）；task-3 completed** | ws3-feedback | 2026-12-01 23:30 |
 | WS-4 統計視覺化 | **done（32 tests OK，Lead 複跑確認）；Chart.js v4.4.1 vendored（205,399 bytes，無 CDN）；task-4 completed** | ws4-analytics | 2026-12-01 23:10 |
-| WS-5 統計匯出＋簡報 | **done（草稿）：`scripts/hw2_stats.py`＋`build/report_hw2.py`；PPTX 33 頁（正文 18＋A 9＋B 3＋C 3）＋PDF、office_render 29/33 頁檢查並修破版、speaker notes 33/33；空資料版已標「草稿」，12/3–12/4 資料進來後重跑** | ws5-report | 2026-12-01 23:38 |
+| WS-5 統計匯出＋簡報 | **done（v2）：33 頁 PPTX＋PDF、8 張真實截圖、表格緊湊化、字色修正、圖說標「截圖階段」；33/33 自檢 PASS、bounds PASS、200 DPI 抽查 P9/P13/P15/A-1 無破版。12/3–12/4 資料進來後重跑即可（先 stats → 再截圖 → 再產生）** | ws5-report | 2026-12-02 00:12 |
 | WS-6 互訪佐證 | **已排程**：`schedule-ee761342-8875-415b-9977-1e550ae77323` → 2026-12-03 09:00（Asia/Taipei）自動觸發本 session；evidence 目錄 G01–G19（無 G13）＋example-site 已建 | Lead＋4 subagent＋組員 | 2026-12-01 |
 | RV-1 獨立審查 | **done：WS-1 PASS／WS-2 PASS(RV-2)／WS-3 PASS(RV-4)／WS-4 PASS(RV-3)；0 blocking，非 blocking 已修或列入報告限制** | Lead＋3 位非作者 | 2026-12-01 23:45 |
 | P3 整合 | **done（線上驗收 PASS）**：`77d9a6a` 部署成功（首次 build 因 Chart.js `sourceMappingURL` 失敗，已修）；`scripts/acceptance_check.py --phase acceptance` → 9 事件 200、去重、回饋四情境、`/analytics/` 200、Neon 讀回 9/9；assets/hw2 8 張截圖已補、PPT 33 頁重出 | Lead | 2026-12-01 23:58 |
@@ -137,7 +137,8 @@
 3. WS-4 完成後：派 WS-5（`scripts/hw2_stats.py`＋`build/report_hw2.py`）做統計匯出與 PPT 產生器（12/5 前出草稿）。
 4. **P3 部署**：commit＋push（`origin/main`）→ 通知使用者按 Render Deploy → 線上驗收 9 事件＋回饋＋/analytics/＋Neon 讀回同一 event_id。
 5. 12/3 09:00 定時任務自動執行互訪；12/3 下午～12/4 上午組員覆核回饋文字、補件；12/4 23:59 資料凍結。
-6. 12/5 RV-1 審查＋PPT `office_render` 破版檢查＋評分表逐列對照；12/6 繳交。
+6. 12/4 凍結後：`purge_test_feedback.py --yes`、`purge_test_events.py --before 2026-12-03T00:00+08:00 --yes` → `hw2_stats.py --phase real` → 截 `assets/hw2`（`?phase=real&track=0`）→ `report_hw2.py` → `office_convert` 出 PDF → commit。
+7. 12/5 評分表逐列對照＋排練；12/6 繳交（檔名 `介面設計_HW2_使用者行為統計分析報告_第13組.pptx/.pdf`）。
 
 ### 已知風險 / 阻塞
 
