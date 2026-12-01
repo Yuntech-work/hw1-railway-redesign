@@ -8,7 +8,8 @@
 - [x] `manage.py check` → 0 issues
 - [x] `manage.py makemigrations --check --dry-run` → No changes detected
 - [x] `manage.py test railway --keepdb` → 89 tests OK（tracking 44＋analytics 32＋既有 13）
-- [x] `npm run build`（check＋collectstatic）→ 6 static files copied（tracker.js／feedback.js／feedback.css／analytics.js／chart.umd.min.js／analytics.html 相關）
+- [x] `npm run build`（check＋collectstatic）→ 6 static files copied
+- [x] **`$env:DEBUG='0'; manage.py collectstatic --noinput`（模擬 production manifest storage）→ 378 post-processed、exit 0**（這步會抓出本機 DEBUG=1 看不到的缺檔，例如 vendored Chart.js 的 sourceMappingURL）（tracker.js／feedback.js／feedback.css／analytics.js／chart.umd.min.js／analytics.html 相關）
 - [x] migration `0002_feedback_uievent` 已套 production（Render 部署時會 no-op）
 - [x] 本機端到端：9 事件＋event_id 去重＋回饋四情境＋/analytics/ 200＋Neon 讀回 9/9（`scripts/acceptance_check.py` PASS）
 - [ ] `git push origin main`（Lead 執行）
@@ -40,6 +41,7 @@
 
 | 症狀 | 原因 | 處理 |
 |---|---|---|
+| **build 失敗：`whitenoise.storage.MissingFileError: vendor/chart.umd.js.map`** | vendored JS 檔尾有 `//# sourceMappingURL=` 指向不存在的 map，manifest storage 會嚴格檢查 | 已移除該行（2026-12-01）；未來換版 Chart.js 要再檢查一次，或加 `.map` 檔 |
 | 全站 500，log 有 `ValueError: Missing staticfiles manifest entry` | 新 static 檔沒被 collectstatic 收進 manifest | 確認 `npm run build` 有跑、commit 含 `static/js/*`；Render buildCommand 已含 collectstatic |
 | `/api/events/` 403 `csrf_failed` | 匿名頁沒有 csrftoken／meta 沒渲染 | 檢查 base.html meta 與 CsrfViewMiddleware；本機 `scripts/ws0_gate.py` 應 PASS |
 | beacon 403 `bad_origin` | Origin 不在 ALLOWED_HOSTS／CSRF_TRUSTED_ORIGINS | Render 環境變數 `ALLOWED_HOSTS=.onrender.com`、`CSRF_TRUSTED_ORIGINS=https://*.onrender.com` |
