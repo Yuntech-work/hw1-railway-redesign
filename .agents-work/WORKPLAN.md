@@ -2,7 +2,7 @@
 
 > 本文件是本專案 AI agent 協作的唯一事實來源。開始任何開發或修改前先讀完；里程碑完成、範圍變更或計畫調整後，執行 `/agents-work update` 更新，並在「變更紀錄」追加一筆。
 >
-> 最後更新：2026-12-01 22:45 ｜ 模式：update ｜ 目前 phase：P2（平行開發） ｜ 狀態：WS-0 完成、WS-1～WS-4 進行中、12/3 互訪已排程
+> 最後更新：2026-12-04 22:15 ｜ 模式：update ｜ 目前 phase：P4→定稿 ｜ 狀態：WS-0～WS-6／RV-1 完成、12/4 收尾（清理／重算／截圖／簡報／PDF／commit）完成
 
 ## 1. 專案快照
 
@@ -110,7 +110,7 @@
 | WS-3 回饋 UI | **done（node --check OK、四情境＋真實 API 200、Lead 實測 Feedback #1）；task-3 completed** | ws3-feedback | 2026-12-01 23:30 |
 | WS-4 統計視覺化 | **done（32 tests OK，Lead 複跑確認）；Chart.js v4.4.1 vendored（205,399 bytes，無 CDN）；task-4 completed** | ws4-analytics | 2026-12-01 23:10 |
 | WS-5 統計匯出＋簡報 | **done（v2）：33 頁 PPTX＋PDF、8 張真實截圖、表格緊湊化、字色修正、圖說標「截圖階段」；33/33 自檢 PASS、bounds PASS、200 DPI 抽查 P9/P13/P15/A-1 無破版。12/3–12/4 資料進來後重跑即可（先 stats → 再截圖 → 再產生）** | ws5-report | 2026-12-02 00:12 |
-| WS-6 互訪佐證 | **已排程**：`schedule-ee761342-8875-415b-9977-1e550ae77323` → 2026-12-03 09:00（Asia/Taipei）自動觸發本 session；evidence 目錄 G01–G19（無 G13）＋example-site 已建 | Lead＋4 subagent＋組員 | 2026-12-01 |
+| WS-6 互訪佐證 | **done（2026-12-03 23:05）：18／18 組＋範例站，52 張截圖、SHA256 無重複、scripts/check_evidence.py PASS；例外 1 筆（G18 首頁即登入牆，partial，表 A-2 E001）；回饋已於 12/3 23:35 由四位組員逐列覆核** | Lead＋4 subagent＋組員 | 2026-12-03 23:05 |
 | RV-1 獨立審查 | **done：WS-1 PASS／WS-2 PASS(RV-2)／WS-3 PASS(RV-4)／WS-4 PASS(RV-3)；0 blocking，非 blocking 已修或列入報告限制** | Lead＋3 位非作者 | 2026-12-01 23:45 |
 | P3 整合 | **done（線上驗收 PASS）**：`77d9a6a` 部署成功（首次 build 因 Chart.js `sourceMappingURL` 失敗，已修）；`scripts/acceptance_check.py --phase acceptance` → 9 事件 200、去重、回饋四情境、`/analytics/` 200、Neon 讀回 9/9；assets/hw2 8 張截圖已補、PPT 33 頁重出 | Lead | 2026-12-01 23:58 |
 
@@ -132,19 +132,18 @@
 
 ### 下一步（3–7 條）
 
-1. WS-1～WS-4 平行完成（in progress）→ Lead 逐項跑驗收指令（test／node --check／頁面 Zoo）與非作者交叉審查。
-2. WS-1 完成後：E2E 以 `HW2_TEST_PHASE=dev` 本機驗 9 事件＋回饋四情境；再跑 `npm run build`（Lead 唯一可執行）確認 manifest storage 不會 500。
-3. WS-4 完成後：派 WS-5（`scripts/hw2_stats.py`＋`build/report_hw2.py`）做統計匯出與 PPT 產生器（12/5 前出草稿）。
-4. **P3 部署**：commit＋push（`origin/main`）→ 通知使用者按 Render Deploy → 線上驗收 9 事件＋回饋＋/analytics/＋Neon 讀回同一 event_id。
-5. 12/3 09:00 定時任務自動執行互訪；12/3 下午～12/4 上午組員覆核回饋文字、補件；12/4 23:59 資料凍結。
-6. 12/4 凍結後：`purge_test_feedback.py --yes`、`purge_test_events.py --before 2026-12-03T00:00+08:00 --yes` → `hw2_stats.py --phase real` → 截 `assets/hw2`（`?phase=real&track=0`）→ `report_hw2.py` → `office_convert` 出 PDF → commit。
-7. 12/5 評分表逐列對照＋排練；12/6 繳交（檔名 `介面設計_HW2_使用者行為統計分析報告_第13組.pptx/.pdf`）。
+1. **12/4 收尾已完成**：清理 0 筆 → `hw2_stats.py --phase real`（N=455／19 sessions／6 回饋／6 讚 0 倒讚）→ 重拍 `assets/hw2/fig1,fig2,fig4,fig5,fig6`（1560px 寬、含 KPI＋對應卡、左上角註記 22:06）→ `report_hw2.py` 產 33 頁 PPTX → PowerPoint COM 出 33 頁 960×540pt PDF → `check_evidence.py` PASS。fig3 無對應卡片，維持無檔（報告 P11 用原生圖表）。
+2. **待使用者動作**：課程平台上傳／提交請使用者本人按；22:00 後若仍有他組來訪，資料會再變，需重跑 stats → 截圖 → report → PDF 才算新定稿。
+3. 12/5 評分表逐列對照＋上台排練；12/6 繳交 `output/介面設計_HW2_使用者行為統計分析報告_第13組.pptx/.pdf`。
+4. 若 12/5 前有新增真實資料：先跑清理想 dry-run，再依序 stats → 截圖 → report → PDF → check_evidence → commit/push。
+5. Render 部署仍須使用者手動按；agent 無部署密鑰。
 
 ### 已知風險 / 阻塞
 
 - ~~`.env.local` 被 CC Safety Net 封鎖~~ → **已解決（2026-12-02 00:35）**：使用者自行補上 `HW2_DEV_DATABASE_URL`，Lead 驗證 dev 分支可連、migration 已套、與 production 隔離；本機開發改用 `$env:HW2_USE_DEV_DB='1'`，production 只收真實與正式驗收資料。
 - **Git push 憑證未驗證**：`git ls-remote` 可讀（repo 公開），但 push 需要寫入權限；P3 部署前必須確認 `git push origin main` 成功，否則 Render 手動部署拿不到新 commit。
-- **互訪佐證是關鍵路徑**（12/4 硬截止）：已排程 12/3 09:00；若目標站冷啟動失敗，走例外表 A-2，不刪列。
+- ~~互訪佐證是關鍵路徑（12/4 硬截止）~~ → **12/3 22:43–23:05 已完成 18／18（52 張截圖，check_evidence PASS）**；剩下組員覆核（docs/HW2_VISIT_REVIEW.md，12/4 12:00 前）。
+- **真實資料量偏少（12/3 23:40 purge 後）**：real 事件 167→**70 筆／5 sessions**（單一 session 佔 53 筆＝76%，分佈極偏）；feedback 13→**2 筆**（皆真實：第 3、4 組，compare 頁）。12/4 需請他組持續來訪，目標 sessions ≥15，否則簡報 N 會很小。
 - **Render 自動部署未接通**：部署需使用者手動按；agent 無部署密鑰。
 - **production 用 manifest 靜態檔 storage**：新增 `static/**` 後必跑 `npm run build`＋打線上頁面；本機 DEBUG 不會報錯。
 - **匿名事件 403 已解**（WS-0 實測匿名頁 `csrf_meta/cookie` 皆有）；beacon 端點仍須驗 Origin（WS-1）。
@@ -156,3 +155,10 @@
 - 2026-12-01：update — 使用者核准計畫、授權 Neon `hw2-dev` 分支、互訪改為 12/3 由 4 個瀏覽器 subagent 執行、PPT 由程式產生；P0→P1（update）。
 - 2026-12-01：update — 併入技術稽核結論（匿名 CSRF 缺失、manifest storage、Neon 單分支、target_id 無 id、chart_change 無落點），WS-0 擴充 base.html／target_id 清單，新增 D11／D12 與風險項（update）。
 - 2026-12-01 22:45：**P1→P2**。WS-0 完成（UIEvent／Feedback 模型＋migration 0002、page_id 映射、base.html 的 csrf/page-id/ui-version/test-phase/track-debug/events-api/feedback-api meta、feedback 掛載點與 partial placeholder、urls 三條路由、501 骨架、Admin 唯讀註冊）；`scripts/ws0_gate.py` PASS；migration 0002 已套 production。建立 Team 任務 task-1～task-4 並派出 4 位 Builder（ws1-api／ws2-tracker／ws3-feedback／ws4-analytics）。建立 Neon `hw2-dev` 分支（br-green-boat-aoyyjb10）與 12/3 09:00 定時任務。使用者提供組員名單與 12/3 0900–1200 互訪時段（update）。
+- 2026-12-03 23:05：**WS-6 執行完成（18／18）**。4 個瀏覽器 subagent（visit-a～d）各自用獨立 ego task space，自 pptx 第 4–5 頁讀取網址、只在記憶體使用；18 組＋範例站共 52 張截圖入庫、check_evidence.py PASS、VISIT_LOG 表 A-1 18 列／表 B-1 4 列／A-2 E001 已填；G18 為登入牆記 partial。回饋待組員逐列覆核（update）。
+- 2026-12-03 23:40：組員覆核全數通過（0 修改，VISIT_LOG 移除待覆核標記、新增 docs/HW2_VISIT_REVIEW.md）；依使用者授權執行資料清理：7 筆 E2E／驗收回饋＋2 筆測試留言（#10「哈哈」、#11「67 67 67 !!!」）＋97 筆 12/1–12/2 real 事件已刪除，剩 real 70 筆／5 sessions、feedback 4 筆；12/3 09:00 定時任務延遲至 22:43 才執行（機器未開機），已於當晚完成（update）。
+- 2026-12-03 23:50：依組員授權刪除 RV-4 交叉審查測試回饋 #4／#5，production feedback 剩 2 筆真實回饋（第 3、4 組）；real 事件維持 70 筆／5 sessions，等 12/4 他組來訪（update）。
+- 2026-12-03 23:47：**簡報試排（附錄 A/B 實裝）**。report_hw2.py 重跑後 18 組截圖自動進附錄 A-2～A-8、範例站 4 張進 B-1；33 頁、邊界 PASS。修 3 項：①B-1 縮圖標籤改用真實檔名（原寫死 03-op-search／04-feedback-done，實際為 03-op-chart／04-feedback）並改挑 01／02／05／08 兩位操作者 ②A-9 例外表欄寬、字級、列高（原「補齊」欄被擠成直排）③KPI 回饋率公式補 ×100。**未覆蓋 output/ 正式檔**，待 12/4 凍結後 stats→report→PDF 一次產出（update）。
+- 2026-12-04：**P4 改用 ARCH-1 draw.io 系統資料流圖（簡化版）**。新增 `assets/hw2/arch1-system-flow.drawio`／`.png`（5 步：瀏覽→查詢／訂票→按讚／留言→寫入資料庫→統計與報告；給不熟悉專案的人看），另存完整技術版 `arch1-system-flow-detail.drawio`／`.png` 備查；`build/report_hw2.py` P4 改嵌入簡化版，找不到 PNG 時 fallback 回原方塊圖；33 頁不變、bounds PASS，P4 已用 1920×1080 渲染檢查。同步更新 `assets/hw2/README.md`、`docs/HW2_REPORT_PLAN.md`（變更紀錄）。
+- 2026-12-03 23:56：**排版草稿 PDF 產出（給組員看排版）**。依使用者指示修掉試排自查發現的 4 個版面問題：①附錄 A 卡片文字上限 44／58 → 86／124 字（原本回饋意見被截成半句）②A-9 例外紀錄由 5 欄表格改為卡片式（原「狀況／處理」擠成 4–5 行溢出列高、「補齊」欄被壓成直排）③B-1／B-2 佐證欄改顯示檔名（原本只看到 `evidence/example-si…` 前綴）④A-9 的 ☐ 改為「尚缺：」標籤。`build/report_hw2.py` 新增 `_short_shots()`。草稿：`output/_draft/HW2_報告_排版草稿_20261203.pdf`（33 頁、2.1 MB、16:9，內容為 12/3 23:43 資料 N=70），**output/ 正式檔仍未覆蓋**；`output/_draft/` 於 12/4 產生正式檔後刪除、不進 commit（update）。
+- 2026-12-04 22:15：**12/4 正式收尾（P4→定稿）**。清理：測試標記回饋 0 筆（總回饋 6）、12/3 前 real 事件 0 筆（real 總 455），dry-run 執行前後皆 0 筆。最終 KPI：real 事件 455 筆／19 sessions／回饋 6 筆（6 讚、0 倒讚、按讚率 100.0%）、有效 page_duration n=129；fig2 九類為頁面瀏覽 137／導覽點擊 35／按鈕點擊 77／搜尋 9／篩選變更 25／圖表切換 0／頁面停留 129／表單驗證失敗 1／通過 42；fig3 nav_click 35（前四 7／6／5／5）；fig4 各頁有效 n：results 43、home 28、search 15、fares 15、status 7、compare 5、my_bookings 5、signup 3、login 2、ticket 2、carriage 1、passenger 1、profile 1、complete 1。重拍 `assets/hw2/fig1,fig2,fig4,fig5,fig6`（1560×1268–1314、含 KPI 與對應圖表卡、左上角「第 13 組｜擷取 2026-12-04 22:06｜/analytics/」），fig3 保持無檔；admin-page-duration／feedback-form／feedback-success 三張 UI 佐證未動。產出 `output/介面設計_HW2_使用者行為統計分析報告_第13組.pptx`（9.3 MB）與 `.pdf`（2.7 MB）：33 頁、33/33 備忘稿、bounds PASS、A-2～A-8 共 36 張截圖（18 組×2）、A-9 有 E001、B-1 4 張；PDF 33 頁、960×540pt。`check_evidence.py` PASS（52 張未動）；`output/_draft/` 已刪除；HW2_VISIT_LOG 今日無新互訪故未改。commit：<本筆收尾 commit，hash 於 push 後補記>（update）。

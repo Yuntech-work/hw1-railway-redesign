@@ -1,0 +1,91 @@
+<mxfile host="localhost">
+  <diagram id="hw2-arch1-simple" name="HW2 系統資料流（簡化版）">
+    <mxGraphModel dx="1159" dy="684" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="327" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lblUser" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#0B4F8F;whiteSpace=wrap;" value="使用者" vertex="1">
+          <mxGeometry height="14" width="440" x="16" as="geometry" />
+        </mxCell>
+        <mxCell id="lblSys" parent="1" style="text;html=1;align=left;verticalAlign=middle;fontSize=10;fontStyle=1;fontColor=#5B6670;whiteSpace=wrap;" value="系統（自動處理）" vertex="1">
+          <mxGeometry height="14" width="300" x="484" as="geometry" />
+        </mxCell>
+        <mxCell id="b1" parent="1" style="rounded=1;arcSize=4;fillColor=#EAF2FB;strokeColor=#0B4F8F;strokeWidth=1.2;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="232" width="142" x="16" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="b1n" parent="1" style="ellipse;fillColor=#0B4F8F;strokeColor=#0B4F8F;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="1" vertex="1">
+          <mxGeometry height="30" width="30" x="72" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="b1t" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0B4F8F;whiteSpace=wrap;" value="&lt;b&gt;瀏覽網站&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="126" x="24" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b1b" parent="1" style="text;html=1;align=center;fontSize=11;fontColor=#1F2937;lineHeight=1.15;verticalAlign=middle;whiteSpace=wrap;" value="首頁、時刻查詢、&lt;br&gt;票價、服務狀態" vertex="1">
+          <mxGeometry height="144" width="122" x="26" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="b2" parent="1" style="rounded=1;arcSize=4;fillColor=#EAF2FB;strokeColor=#0B4F8F;strokeWidth=1.2;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="232" width="142" x="172" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="b2n" parent="1" style="ellipse;fillColor=#0B4F8F;strokeColor=#0B4F8F;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="2" vertex="1">
+          <mxGeometry height="30" width="30" x="228" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="b2t" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#0B4F8F;whiteSpace=wrap;" value="&lt;b&gt;查詢與訂票&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="126" x="180" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b2b" parent="1" style="text;html=1;align=center;fontSize=11;fontColor=#1F2937;lineHeight=1.15;verticalAlign=middle;whiteSpace=wrap;" value="選起訖、看班次、&lt;br&gt;完成訂票" vertex="1">
+          <mxGeometry height="144" width="122" x="182" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="b3" parent="1" style="rounded=1;arcSize=4;fillColor=#FBEFE8;strokeColor=#C43E06;strokeWidth=1.2;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="232" width="142" x="328" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="b3n" parent="1" style="ellipse;fillColor=#C43E06;strokeColor=#C43E06;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="3" vertex="1">
+          <mxGeometry height="30" width="30" x="384" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="b3t" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#C43E06;whiteSpace=wrap;" value="&lt;b&gt;按讚或留言&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="126" x="336" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b3b" parent="1" style="text;html=1;align=center;fontSize=11;fontColor=#1F2937;lineHeight=1.15;verticalAlign=middle;whiteSpace=wrap;" value="每頁底部按讚／倒讚，&lt;br&gt;留一句話" vertex="1">
+          <mxGeometry height="144" width="122" x="338" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="b4" parent="1" style="rounded=1;arcSize=4;fillColor=#F2F5F9;strokeColor=#5B6670;strokeWidth=1.2;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="232" width="142" x="484" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="b4n" parent="1" style="ellipse;fillColor=#5B6670;strokeColor=#5B6670;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="4" vertex="1">
+          <mxGeometry height="30" width="30" x="540" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="b4t" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#5B6670;whiteSpace=wrap;" value="&lt;b&gt;寫入資料庫&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="126" x="492" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b4b" parent="1" style="text;html=1;align=center;fontSize=11;fontColor=#1F2937;lineHeight=1.15;verticalAlign=middle;whiteSpace=wrap;" value="系統記錄瀏覽、點擊、&lt;br&gt;停留與回饋；&lt;br&gt;寫入雲端資料庫" vertex="1">
+          <mxGeometry height="144" width="122" x="494" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="b5" parent="1" style="rounded=1;arcSize=4;fillColor=#F2F5F9;strokeColor=#5B6670;strokeWidth=1.2;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="232" width="142" x="640" y="26" as="geometry" />
+        </mxCell>
+        <mxCell id="b5n" parent="1" style="ellipse;fillColor=#5B6670;strokeColor=#5B6670;fontColor=#FFFFFF;fontSize=15;fontStyle=1;align=center;verticalAlign=middle;whiteSpace=wrap;html=1;" value="5" vertex="1">
+          <mxGeometry height="30" width="30" x="696" y="38" as="geometry" />
+        </mxCell>
+        <mxCell id="b5t" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontSize=15;fontStyle=1;fontColor=#5B6670;whiteSpace=wrap;" value="&lt;b&gt;統計與報告&lt;/b&gt;" vertex="1">
+          <mxGeometry height="28" width="126" x="648" y="76" as="geometry" />
+        </mxCell>
+        <mxCell id="b5b" parent="1" style="text;html=1;align=center;fontSize=11;fontColor=#1F2937;lineHeight=1.15;verticalAlign=middle;whiteSpace=wrap;" value="統計頁看趨勢；&lt;br&gt;報告用同一份數字" vertex="1">
+          <mxGeometry height="144" width="122" x="650" y="106" as="geometry" />
+        </mxCell>
+        <mxCell id="a1" edge="1" parent="1" source="b1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="b2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a2" edge="1" parent="1" source="b2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="b3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a3" edge="1" parent="1" source="b3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="b4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="a4" edge="1" parent="1" source="b4" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.6;endArrow=block;endFill=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="b5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="rounded=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#C9D3DE;fontSize=10;fontColor=#1F2937;align=center;verticalAlign=middle;spacingLeft=8;spacingRight=8;whiteSpace=wrap;html=1;" value="&lt;b&gt;全程匿名&lt;/b&gt;：不存搜尋原文、姓名、Email、IP；只記事件、評分與留言；可關閉追蹤（?track=0）。" vertex="1">
+          <mxGeometry height="44" width="766" x="16" y="270" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

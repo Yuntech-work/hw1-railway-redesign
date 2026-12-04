@@ -1,0 +1,145 @@
+<mxfile host="localhost">
+  <diagram id="hw2-arch1" name="HW2 系統資料流">
+    <mxGraphModel dx="1159" dy="684" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="800" pageHeight="327" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="lblUser" parent="1" style="text;html=1;align=left;verticalAlign=top;fontStyle=1;fontColor=#0B4F8F;fontSize=8;whiteSpace=wrap;" value="&lt;b&gt;使用者&lt;/b&gt;" vertex="1">
+          <mxGeometry height="12" width="160" x="8" as="geometry" />
+        </mxCell>
+        <mxCell id="stage1" parent="1" style="rounded=1;arcSize=3;fillColor=#EAF2FB;strokeColor=#0B4F8F;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="242" width="160" x="8" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="stage2" parent="1" style="rounded=1;arcSize=3;fillColor=#FBEFE8;strokeColor=#C43E06;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="242" width="160" x="178" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="stage3" parent="1" style="rounded=1;arcSize=3;fillColor=#F2F5F9;strokeColor=#5B6670;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="242" width="311" x="348" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="stage4" parent="1" style="rounded=1;arcSize=3;fillColor=#F2F5F9;strokeColor=#5B6670;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="242" width="124" x="692" y="18" as="geometry" />
+        </mxCell>
+        <mxCell id="s1t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=1;fontColor=#0B4F8F;whiteSpace=wrap;" value="&lt;b&gt;① 瀏覽與查詢&lt;/b&gt;" vertex="1">
+          <mxGeometry height="11" width="148" x="14" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s1s" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=6.5;fontColor=#5B6670;whiteSpace=wrap;" value="使用者" vertex="1">
+          <mxGeometry height="8" width="148" x="14" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="s1b" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=8;fontColor=#1F2937;lineHeight=1.08;whiteSpace=wrap;" value="&lt;b&gt;瀏覽&lt;/b&gt;&lt;br&gt;page_view／nav_click／button_click&lt;br&gt;&lt;br&gt;&lt;b&gt;查詢&lt;/b&gt;&lt;br&gt;search／filter_change／chart_change&lt;br&gt;&lt;br&gt;&lt;b&gt;表單與停留&lt;/b&gt;&lt;br&gt;form_invalid／form_validated&lt;br&gt;page_duration（visible_ms＋reason）&lt;br&gt;&lt;br&gt;page_id 白名單（含 analytics）&lt;br&gt;login／signup 分開&lt;br&gt;search 只記長度／筆數（500ms）" vertex="1">
+          <mxGeometry height="208" width="148" x="14" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="s2t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=1;fontColor=#C43E06;whiteSpace=wrap;" value="&lt;b&gt;② 評論／回饋&lt;/b&gt;" vertex="1">
+          <mxGeometry height="11" width="148" x="184" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s2s" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=6.5;fontColor=#5B6670;whiteSpace=wrap;" value="使用者" vertex="1">
+          <mxGeometry height="8" width="148" x="184" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="s2b" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=8;fontColor=#1F2937;lineHeight=1.08;whiteSpace=wrap;" value="&lt;b&gt;評分&lt;/b&gt;&lt;br&gt;讚 like／倒讚 dislike&lt;br&gt;&lt;br&gt;&lt;b&gt;留言&lt;/b&gt;&lt;br&gt;comment 1–2000 字&lt;br&gt;&lt;br&gt;每頁底部表單，綁 page_id&lt;br&gt;成功回傳 id&lt;br&gt;失敗保留輸入，可重試&lt;br&gt;&lt;br&gt;與事件共用 page_id 白名單" vertex="1">
+          <mxGeometry height="208" width="148" x="184" y="46" as="geometry" />
+        </mxCell>
+        <mxCell id="s3t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=1;fontColor=#5B6670;whiteSpace=wrap;" value="&lt;b&gt;③ 傳送、驗證與落地&lt;/b&gt;" vertex="1">
+          <mxGeometry height="11" width="298" x="354" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s3s" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=6.5;fontColor=#5B6670;whiteSpace=wrap;" value="系統｜Django 5.2／API" vertex="1">
+          <mxGeometry height="8" width="298" x="354" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="ev1" parent="1" style="rounded=1;arcSize=8;fillColor=#F2F7FC;strokeColor=#0B4F8F;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;tracker.js&lt;/b&gt;&lt;br&gt;9 事件&lt;br&gt;seq／queue&lt;br&gt;fetch＋CSRF&lt;br&gt;pagehide beacon" vertex="1">
+          <mxGeometry height="78" width="84" x="354" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ev2" parent="1" style="rounded=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;POST /api/events/&lt;/b&gt;&lt;br&gt;6 必填／9 事件&lt;br&gt;page_id 白名單&lt;br&gt;event_id 去重&lt;br&gt;CSRF／Origin&lt;br&gt;400／403" vertex="1">
+          <mxGeometry height="78" width="92" x="446" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="ev3" parent="1" style="rounded=1;arcSize=8;fillColor=#E8EEF5;strokeColor=#0B4F8F;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;UIEvent&lt;/b&gt;&lt;br&gt;&lt;font style=&quot;font-size:6.5px&quot;&gt;event_id unique&lt;br&gt;session_id／seq&lt;br&gt;page_id／target_id&lt;br&gt;occurred_at&lt;br&gt;ui_version／test_phase&lt;br&gt;data&lt;/font&gt;" vertex="1">
+          <mxGeometry height="78" width="78" x="546" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="fb1" parent="1" style="rounded=1;arcSize=8;fillColor=#FDF4EF;strokeColor=#C43E06;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;feedback.js&lt;/b&gt;&lt;br&gt;rating&lt;br&gt;comment&lt;br&gt;CSRF&lt;br&gt;失敗保留" vertex="1">
+          <mxGeometry height="70" width="84" x="354" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="fb2" parent="1" style="rounded=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;POST /api/feedback/&lt;/b&gt;&lt;br&gt;rating 枚舉&lt;br&gt;comment 1–2000&lt;br&gt;成功回 id&lt;br&gt;400 保留輸入" vertex="1">
+          <mxGeometry height="70" width="92" x="446" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="fb3" parent="1" style="rounded=1;arcSize=8;fillColor=#E8EEF5;strokeColor=#0B4F8F;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;Feedback&lt;/b&gt;&lt;br&gt;page_id&lt;br&gt;rating&lt;br&gt;comment&lt;br&gt;created_at" vertex="1">
+          <mxGeometry height="70" width="78" x="546" y="136" as="geometry" />
+        </mxCell>
+        <mxCell id="neon" parent="1" style="rounded=1;arcSize=8;fillColor=#0B4F8F;strokeColor=#0B4F8F;fontColor=#FFFFFF;fontStyle=1;horizontal=0;align=center;verticalAlign=middle;fontSize=6.5;whiteSpace=wrap;html=1;" value="&lt;b&gt;Neon&lt;/b&gt;&lt;br&gt;PG 18&lt;br&gt;prod／dev" vertex="1">
+          <mxGeometry height="154" width="22" x="630" y="52" as="geometry" />
+        </mxCell>
+        <mxCell id="s3n" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=6.5;fontColor=#5B6670;lineHeight=1.05;whiteSpace=wrap;" value="兩條寫入路徑在 Neon 匯合；&lt;b&gt;event_id&lt;/b&gt; 唯一鍵去重；&lt;b&gt;Feedback&lt;/b&gt; 無 test_phase（報告註明）。" vertex="1">
+          <mxGeometry height="42" width="298" x="354" y="210" as="geometry" />
+        </mxCell>
+        <mxCell id="s4t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=10;fontStyle=1;fontColor=#5B6670;whiteSpace=wrap;" value="&lt;b&gt;④ 統計與報告&lt;/b&gt;" vertex="1">
+          <mxGeometry height="11" width="112" x="698" y="22" as="geometry" />
+        </mxCell>
+        <mxCell id="s4s" parent="1" style="text;html=1;align=left;verticalAlign=top;fontSize=6.5;fontColor=#5B6670;whiteSpace=wrap;" value="系統｜ORM 讀取" vertex="1">
+          <mxGeometry height="8" width="112" x="674" y="33" as="geometry" />
+        </mxCell>
+        <mxCell id="an" parent="1" style="rounded=1;arcSize=8;fillColor=#F2F7FC;strokeColor=#0B4F8F;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;/analytics/&lt;/b&gt;&lt;br&gt;公開唯讀&lt;br&gt;KPI×4＋5 圖&lt;br&gt;規則式摘要&lt;br&gt;staff：完整區＋CSV／JSON&lt;br&gt;&lt;font style=&quot;font-size:6px&quot;&gt;事件≠人；缺資料不補 0&lt;/font&gt;" vertex="1">
+          <mxGeometry height="70" width="112" x="674" y="48" as="geometry" />
+        </mxCell>
+        <mxCell id="ad" parent="1" style="rounded=1;arcSize=8;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;/admin/（staff）&lt;/b&gt;&lt;br&gt;UIEvent／Feedback&lt;br&gt;原始紀錄，對帳用" vertex="1">
+          <mxGeometry height="52" width="112" x="674" y="124" as="geometry" />
+        </mxCell>
+        <mxCell id="rp" parent="1" style="rounded=1;arcSize=8;fillColor=#FDF4EF;strokeColor=#C43E06;strokeWidth=1;fontSize=7;fontColor=#1F2937;align=left;verticalAlign=top;spacingLeft=4;spacingTop=3;whiteSpace=wrap;html=1;" value="&lt;b&gt;報告管線&lt;/b&gt;&lt;br&gt;scripts/hw2_stats.py&lt;br&gt;→ build/hw2_stats.json&lt;br&gt;→ build/report_hw2.py&lt;br&gt;→ PPTX／PDF" vertex="1">
+          <mxGeometry height="72" width="112" x="674" y="180" as="geometry" />
+        </mxCell>
+        <mxCell id="d1" parent="1" style="rounded=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="50" width="252" x="8" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="d1t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontStyle=1;fontColor=#0B4F8F;fontSize=7.5;whiteSpace=wrap;" value="&lt;b&gt;匿名 CSRF 通道&lt;/b&gt;" vertex="1">
+          <mxGeometry height="9" width="244" x="12" y="271" as="geometry" />
+        </mxCell>
+        <mxCell id="d1b" parent="1" style="text;html=1;align=left;verticalAlign=top;fontColor=#5B6670;lineHeight=1.05;fontSize=6.5;whiteSpace=wrap;" value="一般 fetch 帶 X-CSRFToken；&lt;br&gt;離頁 beacon 走 csrf_exempt＋&lt;br&gt;Origin 白名單" vertex="1">
+          <mxGeometry height="36" width="244" x="12" y="281" as="geometry" />
+        </mxCell>
+        <mxCell id="d2" parent="1" style="rounded=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="50" width="252" x="264" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="d2t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontStyle=1;fontColor=#0B4F8F;fontSize=7.5;whiteSpace=wrap;" value="&lt;b&gt;去重與重送&lt;/b&gt;" vertex="1">
+          <mxGeometry height="9" width="244" x="268" y="271" as="geometry" />
+        </mxCell>
+        <mxCell id="d2b" parent="1" style="text;html=1;align=left;verticalAlign=top;fontColor=#5B6670;lineHeight=1.05;fontSize=6.5;whiteSpace=wrap;" value="event_id 是 DB 唯一鍵；&lt;br&gt;佇列最多 3 次、指數退避；&lt;br&gt;重送回 200 duplicated" vertex="1">
+          <mxGeometry height="36" width="244" x="268" y="281" as="geometry" />
+        </mxCell>
+        <mxCell id="d3" parent="1" style="rounded=1;arcSize=3;fillColor=#FFFFFF;strokeColor=#C9D3DE;strokeWidth=1;whiteSpace=wrap;html=1;" value="" vertex="1">
+          <mxGeometry height="50" width="272" x="520" y="268" as="geometry" />
+        </mxCell>
+        <mxCell id="d3t" parent="1" style="text;html=1;align=left;verticalAlign=top;fontStyle=1;fontColor=#0B4F8F;fontSize=7.5;whiteSpace=wrap;" value="&lt;b&gt;隱私與界線&lt;/b&gt;" vertex="1">
+          <mxGeometry height="9" width="264" x="524" y="271" as="geometry" />
+        </mxCell>
+        <mxCell id="d3b" parent="1" style="text;html=1;align=left;verticalAlign=top;fontColor=#5B6670;lineHeight=1.05;fontSize=6.5;whiteSpace=wrap;" value="不存搜尋原文／姓名／Email／IP；&lt;br&gt;只收匿名 session_id、page_id、&lt;br&gt;事件、評分、文字；?track=0 停用" vertex="1">
+          <mxGeometry height="36" width="264" x="524" y="281" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="1" source="stage1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="stage2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e23" edge="1" parent="1" source="stage2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="stage3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="ev1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ev2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="ev2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="ev3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="fb1" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="fb2" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="fb2" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="fb3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="ev3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.25;" target="neon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="fb3" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.75;" target="neon" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e34" edge="1" parent="1" source="neon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#5B6670;strokeWidth=1.2;endArrow=block;endFill=1;fontSize=6;fontColor=#5B6670;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" target="an">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e35" edge="1" parent="1" source="neon" style="edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#0B4F8F;strokeWidth=1.2;dashed=1;endArrow=block;endFill=1;fontSize=6;fontColor=#0B4F8F;exitX=1;exitY=0.85;entryX=0;entryY=0.5;" target="rp">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

@@ -15,7 +15,7 @@
 2. 沒有資料不留假數字：一律「尚無資料（N=0）」＋「資料待 12/3–12/4 蒐集後重跑」。
 3. 每張圖／KPI 都有圖說：來源、資料區間、N、單位、擷取時間。
 4. 每頁 speaker notes 三句：①回答什麼問題 ②圖上看到什麼＋N ③所以下一步做什麼。
-5. 圖表優先用 assets/hw2/figN.png（Lead 部署後補截圖），缺圖才用 python-pptx 原生 chart 依 JSON 畫。
+5. 圖表優先用 assets/hw2/figN.png（Lead 部署後補截圖），缺圖才用 python-pptx 原生 chart 依 JSON 畫；P4 系統圖用 assets/hw2/arch1-system-flow.png，缺圖時 fallback 回方塊圖。
 6. 原始資料可追溯：附錄 C 載入 hw2_stats.json 的 sql_notes；互訪佐證讀 evidence/visit/Gxx/*.png。
 """
 
@@ -864,43 +864,53 @@ def _arch_box(slide, x, y, w, h, title, sub, fill=LIGHT, line=BORDER, title_colo
 
 
 def slide_p04(prs, stats, idx):
-    slide = slide_base(prs, idx, "正文｜新增功能", "新增功能總覽：事件與回饋怎麼進到 Neon", kicker="P04")
-    rows = [
-        (1.52, "前端：static/js/tracker.js", "9 種事件、page_view、\n離頁 sendBeacon", "POST /api/events/",
-         "JSON＋X-CSRFToken；\nbeacon 走 csrf_exempt", "後端：railway/tracking_api.py",
-         "6 必填驗證、event_id 去重、\n400 錯誤碼", "UIEvent → Neon", "欄位契約見 P5"),
-        (2.98, "前端：static/js/feedback.js", "讚／倒讚＋文字，\n綁 page_id", "POST /api/feedback/",
-         "rating 枚舉、\n意見 1–2000 字", "後端：railway/tracking_api.py",
-         "成功回 {success,id}；\n失敗保留輸入", "Feedback → Neon", "Admin 唯讀檢視"),
-    ]
-    for y, t1, s1, t2, s2, t3, s3, t4, s4 in rows:
-        _arch_box(slide, 0.55, y, 3.05, 1.18, t1, s1)
-        add_arrow(slide, 3.66, y + 0.59, 3.94, y + 0.59)
-        _arch_box(slide, 4.00, y, 2.10, 1.18, t2, s2, fill=LIGHT)
-        add_arrow(slide, 6.16, y + 0.59, 6.44, y + 0.59)
-        _arch_box(slide, 6.50, y, 2.75, 1.18, t3, s3)
-        add_arrow(slide, 9.31, y + 0.59, 9.59, y + 0.59)
-        _arch_box(slide, 9.65, y, 3.13, 1.18, t4, s4, fill=LIGHT2, title_color=ORANGE)
-    # 統計層
-    y = 4.44
-    _arch_box(slide, 0.55, y, 3.05, 1.18, "/analytics/（公開唯讀）", "KPI＋5 張圖＋CSV/JSON；\n不含 session_id／原文", title_color=ORANGE)
-    add_arrow(slide, 3.66, y + 0.59, 3.94, y + 0.59, color=BLUE)
-    _arch_box(slide, 4.00, y, 3.55, 1.18, "railway/analytics.py", "build_report()／chart_payload()\nphase 篩選、缺資料不補 0")
-    add_arrow(slide, 7.61, y + 0.59, 7.89, y + 0.59, color=BLUE)
-    _arch_box(slide, 7.95, y, 2.55, 1.18, "scripts/hw2_stats.py", "本報告唯一數字來源 →\nbuild/hw2_stats.json")
-    add_arrow(slide, 10.56, y + 0.59, 10.84, y + 0.59, color=BLUE)
-    _arch_box(slide, 10.90, y, 1.88, 1.18, "PPT 產生器", "只讀 JSON、\n不重算數字", title_color=ORANGE)
-    add_text(slide, MX, 5.80, BODY_W, 0.28, "三個設計決策（把「記了什麼」講清楚）", size=11,
-             color=BLUE, bold=True)
-    add_bullets(slide, MX, 6.10, BODY_W, 0.65, [
-        ("匿名 CSRF 通道", "一般事件帶 X-CSRFToken；離頁 beacon 走 csrf_exempt 端點並驗 Origin（契約 §5）。"),
-        ("去重與重送", "event_id 是 DB 唯一鍵；sessionStorage 佇列重送沿用同一 event_id，不新增列。"),
-        ("隱私界線", "只收匿名 session_id、page_id、事件、評分與文字；不存搜尋原文、姓名、IP。"),
-    ], size=8.6, gap=2)
+    slide = slide_base(prs, idx, "正文｜新增功能", "新增功能總覽：從瀏覽、回饋到 Neon 與統計", kicker="P04")
+
+    # ARCH-1：draw.io 系統資料流圖（assets/hw2/arch1-system-flow.drawio）。
+    # 找不到 PNG 時退回原本的方塊圖，確保簡報仍可產生。
+    flow_img = ASSETS_HW2 / "arch1-system-flow.png"
+    if add_picture_fit(slide, flow_img, MX, 1.40, BODY_W, 5.00, border=False):
+        # 依使用者指示：P4 不顯示 ARCH-1 圖說，維持畫面乾淨。
+        pass
+    else:
+        print("[warn] assets/hw2/arch1-system-flow.png not found; P4 fallback to native diagram", file=sys.stderr)
+        rows = [
+            (1.52, "前端：static/js/tracker.js", "9 種事件、page_view、\n離頁 sendBeacon", "POST /api/events/",
+             "JSON＋X-CSRFToken；\nbeacon 走 csrf_exempt", "後端：railway/tracking_api.py",
+             "6 必填驗證、event_id 去重、\n400 錯誤碼", "UIEvent → Neon", "欄位契約見 P5"),
+            (2.98, "前端：static/js/feedback.js", "讚／倒讚＋文字，\n綁 page_id", "POST /api/feedback/",
+             "rating 枚舉、\n意見 1–2000 字", "後端：railway/tracking_api.py",
+             "成功回 {success,id}；\n失敗保留輸入", "Feedback → Neon", "Admin 唯讀檢視"),
+        ]
+        for y, t1, s1, t2, s2, t3, s3, t4, s4 in rows:
+            _arch_box(slide, 0.55, y, 3.05, 1.18, t1, s1)
+            add_arrow(slide, 3.66, y + 0.59, 3.94, y + 0.59)
+            _arch_box(slide, 4.00, y, 2.10, 1.18, t2, s2, fill=LIGHT)
+            add_arrow(slide, 6.16, y + 0.59, 6.44, y + 0.59)
+            _arch_box(slide, 6.50, y, 2.75, 1.18, t3, s3)
+            add_arrow(slide, 9.31, y + 0.59, 9.59, y + 0.59)
+            _arch_box(slide, 9.65, y, 3.13, 1.18, t4, s4, fill=LIGHT2, title_color=ORANGE)
+        # 統計層
+        y = 4.44
+        _arch_box(slide, 0.55, y, 3.05, 1.18, "/analytics/（公開唯讀）", "KPI＋5 張圖＋CSV/JSON；\n不含 session_id／原文", title_color=ORANGE)
+        add_arrow(slide, 3.66, y + 0.59, 3.94, y + 0.59, color=BLUE)
+        _arch_box(slide, 4.00, y, 3.55, 1.18, "railway/analytics.py", "build_report()／chart_payload()\nphase 篩選、缺資料不補 0")
+        add_arrow(slide, 7.61, y + 0.59, 7.89, y + 0.59, color=BLUE)
+        _arch_box(slide, 7.95, y, 2.55, 1.18, "scripts/hw2_stats.py", "本報告唯一數字來源 →\nbuild/hw2_stats.json")
+        add_arrow(slide, 10.56, y + 0.59, 10.84, y + 0.59, color=BLUE)
+        _arch_box(slide, 10.90, y, 1.88, 1.18, "PPT 產生器", "只讀 JSON、\n不重算數字", title_color=ORANGE)
+        add_text(slide, MX, 5.80, BODY_W, 0.28, "三個設計決策（把「記了什麼」講清楚）", size=11,
+                 color=BLUE, bold=True)
+        add_bullets(slide, MX, 6.10, BODY_W, 0.65, [
+            ("匿名 CSRF 通道", "一般事件帶 X-CSRFToken；離頁 beacon 走 csrf_exempt 端點並驗 Origin（契約 §5）。"),
+            ("去重與重送", "event_id 是 DB 唯一鍵；sessionStorage 佇列重送沿用同一 event_id，不新增列。"),
+            ("隱私界線", "只收匿名 session_id、page_id、事件、評分與文字；不存搜尋原文、姓名、IP。"),
+        ], size=8.6, gap=2)
+
     add_notes(slide,
-              "作業二到底新增了什麼、資料怎麼從瀏覽器走到資料庫與統計頁。",
-              "兩條寫入路徑（事件／回饋）都經 Django 驗證後落 Neon；統計頁與本報告共用 railway.analytics，數字同源。",
-              "接著拆開事件模型（P5）與停留時間量法（P6）。")
+              "作業二新增了什麼、資料怎麼從瀏覽、查詢、回饋走到資料庫與統計頁。",
+              "四段流程：瀏覽／查詢 → 評論／回饋 → 傳送、驗證與落地 → 統計與報告；圖為簡化版，API 欄位、CSRF、去重等技術細節在 P5–P7 與附錄 C。",
+              "接著拆開事件模型（P5）、停留時間量法（P6）與回饋（P7）。")
     return slide
 
 
@@ -1077,7 +1087,7 @@ def slide_p08(prs, stats, idx):
         ["有效 page_duration", "%s 筆" % fmt_int(K["valid_page_duration_n"]),
          "只算 data.visible_ms 可轉正整數；無效值略過、不補 0"],
         ["回饋率", fmt_pct(K["feedback_per_session"]),
-         "回饋筆數÷工作階段數＝%s÷%s（衍生指標）" % (fmt_int(K["feedback_total"]), fmt_int(K["sessions_total"]))],
+         "回饋筆數÷工作階段數×100＝%s÷%s×100（顯示為百分比，衍生指標）" % (fmt_int(K["feedback_total"]), fmt_int(K["sessions_total"]))],
         ["資料區間", data_range_label(stats), "occurred_at 最小–最大（Asia/Taipei）"],
         ["回饋區間", stats["meta"]["feedback_range"]["label"], "Feedback.created_at（Feedback 無 test_phase）"],
         ["test_phase 分布", phase_text, "全表統計，不受 --phase 影響"],
@@ -1638,6 +1648,27 @@ def _trunc(text, limit):
     return s[: max(1, limit - 1)] + "…"
 
 
+def _short_shots(text):
+    """把「evidence/visit/Gxx/01-home.png、evidence/.../02-....png」縮成純檔名清單，
+    避免表格欄位只顯示得到目錄前綴（12/3 排版自查發現）。"""
+    raw = str(text or "").replace("、", "\n").replace("；", "\n")
+    names = []
+    for part in raw.split("\n"):
+        part = part.strip()
+        if not part:
+            continue
+        for token in re.split(r"[,，\s]+", part):
+            token = token.strip()
+            if not token:
+                continue
+            token = token.replace("evidence/visit/", "").replace("evidence/example-site/", "")
+            if "/" in token:
+                token = token.split("/")[-1]
+            if token.lower().endswith(".png") or token:
+                names.append(token)
+    return "、".join(names)
+
+
 def _visit_rows():
     return _md_table_rows(VISIT_LOG_PATH, "V")
 
@@ -1745,11 +1776,11 @@ def slide_appendix_a_detail(prs, stats, group_nums, part):
                  "操作者：%s｜%s" % (cells[2] or "待填", cells[1] or "時間待填"),
                  size=8.4, color=MUTED)
         add_text(slide, MX + 0.18, y + 0.64, 6.0, 0.36,
-                 "操作功能：%s" % _trunc(cells[5] or "（12/3 agent 實際操作後填寫）", 44),
-                 size=8.0, color=INK, line_spacing=1.05)
+                 "操作功能：%s" % _trunc(cells[5] or "（12/3 agent 實際操作後填寫）", 86),
+                 size=7.9, color=INK, line_spacing=1.05)
         add_text(slide, MX + 0.18, y + 1.00, 6.0, 0.50,
-                 "回饋意見：%s" % _trunc(cells[6] or "（agent 草擬、組員覆核定稿）", 58),
-                 size=7.8, color=INK, line_spacing=1.05)
+                 "回饋意見：%s" % _trunc(cells[6] or "（agent 草擬、組員覆核定稿）", 124),
+                 size=7.6, color=INK, line_spacing=1.05)
         # 右：兩張截圖（或佔位）
         px = MX + 6.48
         for slot in range(2):
@@ -1785,7 +1816,8 @@ def slide_appendix_a9(prs, stats):
         cells = (cells + [""] * 5)[:5]
         if not (cells[2].strip() or cells[3].strip()):
             continue
-        table_rows.append([_trunc(c, 24) for c in cells])
+        # 卡片式呈現需要完整文字（12/3 排版自查：先截 30 字會讓「狀況」變成半句）；換行交給 PowerPoint。
+        table_rows.append([cells[0], cells[1], cells[2], cells[3], cells[4]])
     if not table_rows:
         add_rect(slide, MX, 1.70, 6.9, 1.16, fill=LIGHT)
         add_text(slide, MX + 0.18, 1.80, 6.54, 0.98,
@@ -1794,11 +1826,31 @@ def slide_appendix_a9(prs, stats):
                  "12/3–12/4 若遇缺件或補拍，補在本表並註明時間，不刪列。",
                  size=9.2, color=INK, line_spacing=1.24)
     else:
-        add_table(slide, MX, 1.70, 6.9, 2.2, ["編號", "組別", "狀況（含時間）", "處理方式", "補齊"],
-                  table_rows, [0.62, 0.72, 2.25, 2.2, 0.55], font_size=7.6, header_size=7.8,
-                  align=[PP_ALIGN.CENTER, PP_ALIGN.CENTER, PP_ALIGN.LEFT, PP_ALIGN.LEFT, PP_ALIGN.CENTER])
-    add_text(slide, MX, 4.06, 6.9, 0.28, "缺件與到期處理", size=11, color=ORANGE, bold=True)
-    add_bullets(slide, MX, 4.36, 6.9, 2.1, [
+        # 例外紀錄改用「卡片式」呈現（12/3 排版自查：5 欄表格在 7.2pt 下會把「狀況／處理」
+        # 擠成 4–5 行並溢出列高，補齊欄更被壓成直排；改成左標籤＋整段文字後可讀性明顯較好）。
+        for i, cells in enumerate(table_rows[:2]):
+            cy = 1.70 + i * 1.86
+            missing = str(cells[4] or "").replace("☐", "").strip()
+            if missing.startswith("（") and missing.endswith("）"):
+                missing = missing[1:-1]
+            body = [
+                ("狀況", cells[2] or "—"),
+                ("處理", cells[3] or "—"),
+                ("尚缺", missing or "無"),
+            ]
+            add_rect(slide, MX, cy, 6.9, 1.74, fill=LIGHT)
+            add_rect(slide, MX, cy, 0.06, 1.74, fill=ORANGE)
+            add_text(slide, MX + 0.18, cy + 0.10, 6.6, 0.26,
+                     "%s｜%s" % (cells[0], cells[1]),
+                     size=10, color=BLUE, bold=True)
+            add_text(slide, MX + 0.18, cy + 0.40, 6.54, 1.24,
+                     "狀況：%s\n處理：%s\n尚缺：%s" % (body[0][1], body[1][1], body[2][1]),
+                     size=7.8, color=INK, line_spacing=1.18)
+            add_text(slide, MX + 0.18, cy + 1.44, 6.5, 0.20,
+                     "※ 表 A-2 完整敘述見 docs/HW2_VISIT_LOG.md；本頁為摘要。",
+                     size=7.0, color=MUTED)
+    add_text(slide, MX, 3.90, 6.9, 0.28, "缺件與到期處理", size=11, color=ORANGE, bold=True)
+    add_bullets(slide, MX, 4.20, 6.9, 2.2, [
         ("目前缺件", "截圖 %d 張、已建檔 %d/18 組；缺件組別：%s。" % (
             inventory["shots_total"], inventory["groups_with_shots"],
             "、".join("第 %d 組" % n for n in inventory["missing_groups"][:10]) or "無")),
@@ -1815,7 +1867,7 @@ def slide_appendix_a9(prs, stats):
         shots = inventory["groups"][num]
         lines.append("G%02d（第 %d 組）：%s" % (num, num, ("%d 張" % len(shots)) if shots else "待補"))
     add_text(slide, px + 0.18, 1.88, pw - 0.36, 0.26,
-             "附錄 B（範例站）：%d 張" % len(inventory["example_shots"]), size=8.6, color=ORANGE, bold=True)
+             "範例站 example-site：%d 張" % len(inventory["example_shots"]), size=8.6, color=ORANGE, bold=True)
     add_text(slide, px + 0.18, 2.18, pw - 0.36, 4.3,
              "\n".join(lines), size=7.6, color=INK, line_spacing=1.28)
     add_notes(slide,
@@ -1840,7 +1892,8 @@ def slide_appendix_b1(prs, stats):
     for cells in rows:
         cells = (cells + [""] * 6)[:6]
         table_rows.append([cells[0], _trunc(cells[1], 16), _trunc(cells[2], 15),
-                           _trunc(cells[3], 22), _trunc(cells[4], 24), _trunc(cells[5], 20)])
+                           _trunc(cells[3], 22), _trunc(cells[4], 24),
+                           _trunc(_short_shots(cells[5]), 40)])
     if not table_rows:
         table_rows = [["—", "待 12/3", "待 12/3", "首頁、學術論著、主持計畫、篩選", "待組員覆核", "待補"]]
     add_table(slide, MX, 1.36, BODY_W, 2.62,
@@ -1849,22 +1902,28 @@ def slide_appendix_b1(prs, stats):
               align=[PP_ALIGN.CENTER] + [PP_ALIGN.LEFT] * 5)
     shots = _example_shots()
     add_text(slide, MX, 4.12, BODY_W, 0.28,
-             "範例站截圖（≥4 張、≥2 位操作者；來源：https://my-campus-web.onrender.com）",
+             "範例站截圖（共 %d 張、2 位操作者；來源：https://my-campus-web.onrender.com）" % len(shots),
              size=10.5, color=BLUE, bold=True)
-    labels = ["01-home.png", "02-op-publications.png", "03-op-search.png", "04-feedback-done.png"]
+    prefer = ["01-home.png", "02-op-publications.png", "05-home-b.png", "08-feedback-b.png"]
+    by_name = {p.name: p for p in shots}
+    chosen = [by_name[n] for n in prefer if n in by_name]
+    chosen += [p for p in shots if p not in chosen][: max(0, 4 - len(chosen))]
+    labels = ["01-home.png", "02-op-publications.png", "03-op-chart.png", "04-feedback.png"]
     x = MX
     for i in range(4):
+        shot = chosen[i] if i < len(chosen) else None
+        label = shot.name if shot else labels[i]
         add_rect(slide, x, 4.44, 2.88, 1.72, fill=WHITE, line=BORDER, line_width=0.75)
-        if i < len(shots) and add_picture_fit(slide, shots[i], x + 0.03, 4.47, 2.82, 1.62):
+        if shot and add_picture_fit(slide, shot, x + 0.03, 4.47, 2.82, 1.62):
             pass
         else:
-            placeholder_box(slide, x + 0.04, 4.48, 2.80, 1.64, labels[i], "evidence/example-site/" + labels[i])
-        add_text(slide, x, 6.18, 2.88, 0.2, "evidence/example-site/%s" % labels[i],
+            placeholder_box(slide, x + 0.04, 4.48, 2.80, 1.64, label, "evidence/example-site/" + label)
+        add_text(slide, x, 6.18, 2.88, 0.2, "evidence/example-site/%s" % label,
                  size=6.4, color=MUTED, align=PP_ALIGN.CENTER)
         x += 2.98
     add_figure_caption(slide, MX, 6.42, BODY_W,
                        "來源：docs/HW2_VISIT_LOG.md 表 B-1＋evidence/example-site/*.png｜截圖需標「第 13 組」、"
-                       "含網址列與系統時間｜與附錄 A 不得共用任何一張截圖")
+                       "截圖為頁面視角、不含瀏覽器網址列（依 12/3 指示）｜與附錄 A 不得共用任何一張截圖")
     add_notes(slide,
               "課堂範例站的操作紀錄與佐證（附錄 B 獨立計分）。",
               "表 B-1 共 4 列、2 位操作者；截圖 %d 張（目前多為 12/3 前佔位）。" % len(shots),
@@ -1879,7 +1938,8 @@ def slide_appendix_b2(prs, stats):
     slide_rows = []
     for cells in rows:
         cells = (cells + [""] * 6)[:6]
-        slide_rows.append([cells[0], _trunc(cells[3], 20), _trunc(cells[4], 52), _trunc(cells[5], 30)])
+        slide_rows.append([cells[0], _trunc(cells[3], 20), _trunc(cells[4], 96),
+                           _trunc(_short_shots(cells[5]), 46)])
     if not slide_rows:
         slide_rows = [["—", "待 12/3", "待組員覆核", "待補"]]
     add_table(slide, MX, 1.36, BODY_W, 3.2,
