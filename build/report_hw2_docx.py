@@ -5,7 +5,7 @@
     python build\report_hw2_docx.py
 
 輸入（只讀）：build/hw2_stats.json、docs/HW2_VISIT_LOG.md、assets/、evidence/
-輸出：output/介面設計_HW2_使用者行為統計分析報告_第13組_書面報告.docx
+輸出：output/hw2/介面設計_HW2_使用者行為統計分析報告_第13組_書面報告.docx
 """
 from __future__ import annotations
 
@@ -19,7 +19,7 @@ from docxreport import kit as K            # noqa: E402
 from docxreport import front, body_a, body_b, body_c, appendix  # noqa: E402
 from docxreport.data import ReportData     # noqa: E402
 
-OUT = ROOT / "output" / "介面設計_HW2_使用者行為統計分析報告_第13組_書面報告.docx"
+OUT = ROOT / "output" / "hw2" / "介面設計_HW2_使用者行為統計分析報告_第13組_書面報告.docx"
 
 
 def main():

@@ -7,7 +7,7 @@
 
 可選參數：
     --stats build/hw2_stats.json     數字來源（唯一，不重算）
-    --out   output\\介面設計_HW2_使用者行為統計分析報告_第13組.pptx
+    --out   output\\hw2\\介面設計_HW2_使用者行為統計分析報告_第13組.pptx
     --skip-bounds-check              略過投影片邊界自檢（不建議）
 
 設計原則：
@@ -2259,7 +2259,7 @@ def print_verification(result):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="HW2 簡報產生器（只讀 hw2_stats.json）")
     parser.add_argument("--stats", default="build/hw2_stats.json", help="統計 JSON 路徑")
-    parser.add_argument("--out", default="output/介面設計_HW2_使用者行為統計分析報告_第13組.pptx",
+    parser.add_argument("--out", default="output/hw2/介面設計_HW2_使用者行為統計分析報告_第13組.pptx",
                         help="輸出 PPTX 路徑")
     parser.add_argument("--skip-bounds-check", action="store_true", help="略過邊界自檢")
     args = parser.parse_args(argv)

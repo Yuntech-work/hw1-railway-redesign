@@ -9,7 +9,7 @@
   assets/hw2/*.png          （統計頁截圖；圖表卡會裁切成 chart-only 版本放在 build/proj_assets/）
 
 輸出：
-  output/介面設計_HW2_使用者行為統計分析報告_第13組_投影版.pptx
+  output/hw2/介面設計_HW2_使用者行為統計分析報告_第13組_投影版.pptx
 
 執行：
   "C:\\Users\\will0\\.dsh\\dsh-runtimes\\dsh-primary-runtime\\dependencies\\python\\python.exe" build\\report_hw2_projection.py
@@ -61,7 +61,7 @@ MEMBERS = "曾宥綸 B11317017、吳嘉恩 B11317032、陳柏宏 B11317040、王
 SITE_URL = "https://railway-redesign.onrender.com/"
 VISIT_GROUPS = [n for n in range(1, 20) if n != 13]
 
-OUT_DEFAULT = ROOT / "output" / "介面設計_HW2_使用者行為統計分析報告_第13組_投影版.pptx"
+OUT_DEFAULT = ROOT / "output" / "hw2" / "介面設計_HW2_使用者行為統計分析報告_第13組_投影版.pptx"
 STATS_DEFAULT = ROOT / "build" / "hw2_stats.json"
 CAPTURE = "2026-12-04 22:01:37"
 

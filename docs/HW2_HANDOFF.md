@@ -54,7 +54,7 @@
 - 收尾：`scripts/check_evidence.py` 檢查檔名與數量；組員覆核回饋文字後定稿。
 
 ### 5) M5 收尾與交付
-統計匯出 → 產生 PPT（正文 18 頁＋附錄 A/B）→ `office_render` 檢查破版 → 以評分表逐列對照 → 交付 `output/介面設計_HW2_使用者行為統計分析報告.pptx`。
+統計匯出 → 產生 PPT（正文 18 頁＋附錄 A/B）→ `office_render` 檢查破版 → 以評分表逐列對照 → 交付 `output/hw2/介面設計_HW2_使用者行為統計分析報告_第13組.pptx`／`.pdf`（同目錄另有投影版與書面報告）。
 
 ## 硬規則（違反就算失敗）
 - 只改自己 workstream 的檔案；高衝突檔（`railway/models.py`、`railway/migrations/`、`railway/urls.py`、`templates/base.html`、`railway/context_processors.py`、`requirements.txt`、`render.yaml`、`output/`）只有 Lead 能動。

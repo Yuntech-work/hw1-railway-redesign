@@ -96,4 +96,4 @@
 | 程式 | `railway/models.py`、`railway/migrations/0002_*.py`、`railway/tracking_api.py`、`railway/analytics_views.py`、`railway/analytics.py`、`static/js/tracker.js`、`static/js/feedback.js`、`templates/partials/_feedback.html`、`templates/railway/analytics.html`、`static/vendor/chart.umd.min.js` |
 | 文件 | `docs/HW2_ANALYSIS.md`、`docs/HW2_EVENT_CONTRACT.md`、`docs/HW2_VISIT_LOG.md`、`docs/HW2_REPORT_PLAN.md`、`.agents-work/WORKPLAN.md` |
 | 佐證 | `evidence/visit/G01..G19/`、`evidence/example-site/` |
-| 交付 | `output/介面設計_HW2_使用者行為統計分析報告.pptx`（＋PDF） |
+| 交付 | `output/hw2/介面設計_HW2_使用者行為統計分析報告_第13組.pptx`／`.pdf`（文件版；同目錄另有投影版與書面報告） |
