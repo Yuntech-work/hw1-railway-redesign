@@ -1,0 +1,805 @@
+{
+  "schema_version": "hw2-stats-v1",
+  "meta": {
+    "generated_at": "2026-12-05T00:16:46+08:00",
+    "generated_at_label": "2026-12-05 00:16:46（Asia/Taipei）",
+    "captured_date": "2026-12-05",
+    "source": "Neon production",
+    "source_detail": {
+      "orm": "Django ORM（railway.analytics.build_report）",
+      "settings": "config.settings",
+      "database_alias": "default",
+      "database_engine": "django.db.backends.postgresql",
+      "read_only": true
+    },
+    "phase": "real",
+    "phase_label": "真實資料（real）",
+    "phase_filter_applied": true,
+    "phase_distribution": {
+      "real": 615,
+      "acceptance": 9,
+      "dev": 102,
+      "empty": 0,
+      "other": 0,
+      "total": 726
+    },
+    "phase_distribution_note": "phase 分布為全表統計，不受 --phase 影響；real／acceptance／dev／empty（未標記）／other。",
+    "ui_version": [
+      {
+        "ui_version": "hw2-v1",
+        "count": 726
+      }
+    ],
+    "date_range": {
+      "start": "2026-12-03",
+      "end": "2026-12-04",
+      "days": 2,
+      "label": "2026-12-03～2026-12-04（2 天）"
+    },
+    "feedback_range": {
+      "start": "2026-12-03",
+      "end": "2026-12-04",
+      "days": 2,
+      "label": "2026-12-03～2026-12-04（2 天）"
+    },
+    "totals": {
+      "events": 615,
+      "feedback": 8,
+      "valid_page_duration": 173
+    },
+    "empty": false,
+    "empty_events": false,
+    "empty_feedback": false,
+    "notice": null,
+    "limitations": {
+      "event_not_person": "事件數 ≠ 人數：同一工作階段（session）可產生多筆事件，KPI-2 是工作階段數。",
+      "no_zero_fill": "缺資料不補 0：平均可見時間與回饋只列有資料的頁面，沒有資料不代表 0。",
+      "feedback_no_phase": "回饋表沒有 test_phase 欄位：phase 篩選只作用於事件，回饋統計為全表。",
+      "small_sample": "樣本 n<3 時只描述現況、不排名優劣。"
+    },
+    "trace": {
+      "event_contract": "docs/HW2_EVENT_CONTRACT.md（v1.1）",
+      "report_plan": "docs/HW2_REPORT_PLAN.md（v1）",
+      "analytics_page": "/analytics/（公開唯讀 KPI 與 5 圖，同一口徑）",
+      "report_generator": "build/report_hw2.py 只讀本檔、不重算數字"
+    }
+  },
+  "kpi": {
+    "events_total": 615,
+    "sessions_total": 27,
+    "likes": 8,
+    "dislikes": 0,
+    "feedback_total": 8,
+    "like_rate": 100.0,
+    "like_rate_denominator": 8,
+    "like_rate_label": "100.0%（8 讚／8 筆回饋）",
+    "feedback_per_session": 29.6,
+    "feedback_per_session_note": "回饋筆數÷工作階段數（衍生指標，分母為所選 phase 的 sessions_total）。",
+    "valid_page_duration_n": 173,
+    "event_not_person": "事件數 ≠ 人數；sessions_total 是工作階段數。",
+    "unit": {
+      "events_total": "筆",
+      "sessions_total": "個工作階段",
+      "likes": "筆",
+      "dislikes": "筆"
+    }
+  },
+  "fig1_daily": {
+    "labels": [
+      "12/03",
+      "12/04"
+    ],
+    "values": [
+      70,
+      545
+    ],
+    "dates": [
+      "2026-12-03",
+      "2026-12-04"
+    ],
+    "n": 615,
+    "day_count": 2,
+    "unit": "事件數",
+    "note": "依 occurred_at 的台北日期分組；只列有事件的日期，缺日不補 0。"
+  },
+  "fig2_event_types": {
+    "labels": [
+      "頁面瀏覽",
+      "導覽點擊",
+      "按鈕點擊",
+      "搜尋",
+      "篩選變更",
+      "圖表切換",
+      "頁面停留",
+      "表單驗證失敗",
+      "表單驗證通過"
+    ],
+    "values": [
+      186,
+      47,
+      116,
+      9,
+      26,
+      0,
+      173,
+      2,
+      56
+    ],
+    "keys": [
+      "page_view",
+      "nav_click",
+      "button_click",
+      "search",
+      "filter_change",
+      "chart_change",
+      "page_duration",
+      "form_invalid",
+      "form_validated"
+    ],
+    "n": 615,
+    "unit": "事件數",
+    "note": "固定 9 種順序（契約 §2），缺的補 0；總和＝KPI-1。不可解讀為人數。"
+  },
+  "fig3_pages": {
+    "labels": [
+      "查詢結果／篩選",
+      "首頁",
+      "查詢表單",
+      "票價與優惠",
+      "服務狀態",
+      "我的訂單",
+      "登入",
+      "班次比較",
+      "註冊",
+      "乘客資料",
+      "選票種",
+      "選車廂",
+      "訂票完成",
+      "會員資料"
+    ],
+    "values": [
+      145,
+      123,
+      94,
+      79,
+      35,
+      27,
+      23,
+      20,
+      20,
+      16,
+      14,
+      10,
+      6,
+      3
+    ],
+    "page_ids": [
+      "results",
+      "home",
+      "search",
+      "fares",
+      "status",
+      "my_bookings",
+      "login",
+      "compare",
+      "signup",
+      "passenger",
+      "ticket",
+      "carriage",
+      "complete",
+      "profile"
+    ],
+    "n": 615,
+    "page_count": 14,
+    "unit": "事件數",
+    "note": "group by page_id；事件數不是瀏覽次數。"
+  },
+  "fig4_duration": {
+    "labels": [
+      "查詢表單",
+      "班次比較",
+      "登入",
+      "我的訂單",
+      "註冊",
+      "訂票完成",
+      "選票種",
+      "票價與優惠",
+      "首頁",
+      "選車廂",
+      "會員資料",
+      "乘客資料",
+      "服務狀態",
+      "查詢結果／篩選"
+    ],
+    "values": [
+      22.89,
+      21.36,
+      15.41,
+      14.34,
+      14.15,
+      13.5,
+      11.07,
+      10.95,
+      10.93,
+      10.12,
+      10.08,
+      9.37,
+      8.33,
+      6.31
+    ],
+    "n": [
+      21,
+      6,
+      5,
+      8,
+      6,
+      2,
+      3,
+      19,
+      37,
+      2,
+      1,
+      4,
+      11,
+      48
+    ],
+    "page_ids": [
+      "search",
+      "compare",
+      "login",
+      "my_bookings",
+      "signup",
+      "complete",
+      "ticket",
+      "fares",
+      "home",
+      "carriage",
+      "profile",
+      "passenger",
+      "status",
+      "results"
+    ],
+    "total_ms": [
+      480699,
+      128133,
+      77036,
+      114719,
+      84877,
+      27006,
+      33221,
+      208064,
+      404395,
+      20233,
+      10081,
+      37479,
+      91583,
+      303084
+    ],
+    "valid_n": 173,
+    "page_count": 14,
+    "unit": "秒",
+    "note": "只算 page_duration 且 data.visible_ms 可轉正整數的筆數；缺資料不補 0；平均＝總毫秒÷有效 n。"
+  },
+  "fig5_feedback": {
+    "labels": [
+      "查詢表單",
+      "班次比較",
+      "首頁",
+      "我的訂單",
+      "查詢結果／篩選"
+    ],
+    "like": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "dislike": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "total": [
+      2,
+      2,
+      2,
+      1,
+      1
+    ],
+    "like_rate": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "page_ids": [
+      "search",
+      "compare",
+      "home",
+      "my_bookings",
+      "results"
+    ],
+    "n": 8,
+    "page_count": 5,
+    "phase_applied": false,
+    "unit": "回饋筆數",
+    "note": "Feedback 沒有 test_phase：phase 不作用，為全表統計；分母＝該頁 like+dislike。"
+  },
+  "fig3_nav_targets": {
+    "labels": [
+      "導覽列 → 票價與優惠",
+      "導覽列 → 查詢表單",
+      "導覽列 → 服務狀態",
+      "導覽列 → 首頁",
+      "導覽列 → 查詢結果／篩選",
+      "首頁卡片 → 查詢結果／篩選",
+      "首頁卡片 → 查詢表單",
+      "首頁卡片 → 票價與優惠"
+    ],
+    "values": [
+      8,
+      8,
+      8,
+      6,
+      5,
+      4,
+      4,
+      2
+    ],
+    "target_ids": [
+      "nav_fares",
+      "nav_search",
+      "nav_status",
+      "nav_home",
+      "nav_results",
+      "card_results",
+      "card_search",
+      "card_fares"
+    ],
+    "top_n": 8,
+    "other_count": 2,
+    "n": 47,
+    "unit": "事件數（nav_click）",
+    "note": "只算 nav_click 且有 target_id 的事件；空白代表該站未帶 target_id（契約 §4 要求補）。"
+  },
+  "rules_summary": {
+    "top_page": {
+      "key": "top_page",
+      "label": "事件最多的頁面",
+      "text": "事件最多的頁面是「查詢結果／篩選」，145 筆事件（全部 615 筆，占 23.6%）。",
+      "insufficient": false,
+      "page_id": "results",
+      "label_value": "查詢結果／篩選",
+      "count": 145,
+      "share_pct": 23.6,
+      "n": 615
+    },
+    "longest_duration": {
+      "key": "longest_duration",
+      "label": "平均可見時間最長的頁面",
+      "text": "平均可見時間最長的是「查詢表單」：22.89 秒（有效 n=21）。",
+      "insufficient": false,
+      "page_id": "search",
+      "label_value": "查詢表單",
+      "avg_seconds": 22.89,
+      "n": 21
+    },
+    "like_rate": {
+      "key": "like_rate",
+      "label": "整體按讚率",
+      "text": "整體按讚率 100.0%（8 讚／8 筆回饋，分母＝讚＋倒讚 8）。",
+      "insufficient": false,
+      "likes": 8,
+      "dislikes": 0,
+      "denominator": 8,
+      "rate": 100.0
+    },
+    "texts": [
+      "事件最多的頁面是「查詢結果／篩選」，145 筆事件（全部 615 筆，占 23.6%）。",
+      "平均可見時間最長的是「查詢表單」：22.89 秒（有效 n=21）。",
+      "整體按讚率 100.0%（8 讚／8 筆回饋，分母＝讚＋倒讚 8）。"
+    ],
+    "insufficient_sample": false,
+    "note": "規則式摘要只描述本次樣本，樣本 n<3 不排名優劣。"
+  },
+  "cross_tab": {
+    "columns": [
+      "page_view",
+      "nav_click",
+      "button_click",
+      "search",
+      "filter_change",
+      "chart_change",
+      "page_duration",
+      "form_invalid",
+      "form_validated"
+    ],
+    "column_labels": [
+      "頁面瀏覽",
+      "導覽點擊",
+      "按鈕點擊",
+      "搜尋",
+      "篩選變更",
+      "圖表切換",
+      "頁面停留",
+      "表單驗證失敗",
+      "表單驗證通過"
+    ],
+    "rows": [
+      {
+        "page_id": "results",
+        "label": "查詢結果／篩選",
+        "total": 145,
+        "page_view": 50,
+        "nav_click": 8,
+        "button_click": 20,
+        "search": 0,
+        "filter_change": 15,
+        "chart_change": 0,
+        "page_duration": 48,
+        "form_invalid": 0,
+        "form_validated": 4
+      },
+      {
+        "page_id": "home",
+        "label": "首頁",
+        "total": 123,
+        "page_view": 42,
+        "nav_click": 16,
+        "button_click": 17,
+        "search": 3,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 37,
+        "form_invalid": 0,
+        "form_validated": 8
+      },
+      {
+        "page_id": "search",
+        "label": "查詢表單",
+        "total": 94,
+        "page_view": 23,
+        "nav_click": 4,
+        "button_click": 25,
+        "search": 6,
+        "filter_change": 1,
+        "chart_change": 0,
+        "page_duration": 21,
+        "form_invalid": 0,
+        "form_validated": 14
+      },
+      {
+        "page_id": "fares",
+        "label": "票價與優惠",
+        "total": 79,
+        "page_view": 21,
+        "nav_click": 6,
+        "button_click": 14,
+        "search": 0,
+        "filter_change": 10,
+        "chart_change": 0,
+        "page_duration": 19,
+        "form_invalid": 0,
+        "form_validated": 9
+      },
+      {
+        "page_id": "status",
+        "label": "服務狀態",
+        "total": 35,
+        "page_view": 12,
+        "nav_click": 7,
+        "button_click": 5,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 11,
+        "form_invalid": 0,
+        "form_validated": 0
+      },
+      {
+        "page_id": "my_bookings",
+        "label": "我的訂單",
+        "total": 27,
+        "page_view": 8,
+        "nav_click": 4,
+        "button_click": 5,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 8,
+        "form_invalid": 0,
+        "form_validated": 2
+      },
+      {
+        "page_id": "login",
+        "label": "登入",
+        "total": 23,
+        "page_view": 6,
+        "nav_click": 1,
+        "button_click": 7,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 5,
+        "form_invalid": 0,
+        "form_validated": 4
+      },
+      {
+        "page_id": "compare",
+        "label": "班次比較",
+        "total": 20,
+        "page_view": 6,
+        "nav_click": 0,
+        "button_click": 6,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 6,
+        "form_invalid": 0,
+        "form_validated": 2
+      },
+      {
+        "page_id": "signup",
+        "label": "註冊",
+        "total": 20,
+        "page_view": 6,
+        "nav_click": 0,
+        "button_click": 4,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 6,
+        "form_invalid": 0,
+        "form_validated": 4
+      },
+      {
+        "page_id": "passenger",
+        "label": "乘客資料",
+        "total": 16,
+        "page_view": 4,
+        "nav_click": 0,
+        "button_click": 4,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 4,
+        "form_invalid": 0,
+        "form_validated": 4
+      },
+      {
+        "page_id": "ticket",
+        "label": "選票種",
+        "total": 14,
+        "page_view": 3,
+        "nav_click": 0,
+        "button_click": 4,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 3,
+        "form_invalid": 2,
+        "form_validated": 2
+      },
+      {
+        "page_id": "carriage",
+        "label": "選車廂",
+        "total": 10,
+        "page_view": 2,
+        "nav_click": 0,
+        "button_click": 3,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 2,
+        "form_invalid": 0,
+        "form_validated": 3
+      },
+      {
+        "page_id": "complete",
+        "label": "訂票完成",
+        "total": 6,
+        "page_view": 2,
+        "nav_click": 0,
+        "button_click": 2,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 2,
+        "form_invalid": 0,
+        "form_validated": 0
+      },
+      {
+        "page_id": "profile",
+        "label": "會員資料",
+        "total": 3,
+        "page_view": 1,
+        "nav_click": 1,
+        "button_click": 0,
+        "search": 0,
+        "filter_change": 0,
+        "chart_change": 0,
+        "page_duration": 1,
+        "form_invalid": 0,
+        "form_validated": 0
+      }
+    ],
+    "n": 615,
+    "note": "每列＝一個 page_id 的事件數；欄為 9 種 event_type；同一筆事件只落在一個欄。"
+  },
+  "feedback_texts": {
+    "rows": [
+      {
+        "created_at": "2026-12-04T15:50:27+00:00",
+        "page_id": "search",
+        "page_label": "查詢表單",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "無",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-04T15:34:28+00:00",
+        "page_id": "my_bookings",
+        "page_label": "我的訂單",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "我覺得還不錯很直觀操作，比較的功能也很好",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-04T11:24:42+00:00",
+        "page_id": "results",
+        "page_label": "查詢結果／篩選",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "不知道爲什麽我無法搜尋到符合條件的車次。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-04T07:16:35+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "網站功能運作正常，搜尋票券、時刻表與比較資訊都清楚易讀，快速查詢表也運作良好。整體使用體驗順暢，沒有明顯問題。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-04T07:13:47+00:00",
+        "page_id": "home",
+        "page_label": "首頁",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "整體來說，版面清楚，訂票流程順暢，登入後會直接回到原本選擇班次的訂票頁面；車廂、票種、票價與剩餘座位資訊完整，「我的訂票」可查看電子票與訂單狀態，票價表易於比較，服務資訊也提供其他購票方式。建議未來可以再增加更多出發站與抵達站的班次資料，擴大可查詢的路線範圍，讓不同地區的使用者也能查詢和訂票。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-03T17:47:11+00:00",
+        "page_id": "search",
+        "page_label": "查詢表單",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "大字模式下上面有點跑版了，兩邊都還有空間，可以把整體往左右拉，查詢車次的時候建議還是用下拉式選單來選擇，要自己打字有點雞肋，比較功能對於火車來說是得正，非常好。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-03T09:38:06+00:00",
+        "page_id": "compare",
+        "page_label": "班次比較",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "第 3 組 比較車次表格並排時間、票價很清楚；但系統「建議選擇」的自強號 1017 其實已售完，查詢頁「直接訂第一班」也會帶到額滿班次，容易誤導。",
+        "coding": "待人工編碼"
+      },
+      {
+        "created_at": "2026-12-03T08:14:16+00:00",
+        "page_id": "compare",
+        "page_label": "班次比較",
+        "rating": "like",
+        "rating_label": "讚",
+        "comment": "第四組：車次查詢入口直接放在首頁第一屏，起訖站與車種資訊比原版好讀很多；建議可在時刻表旁加上「僅顯示直達車／無障礙車廂」快捷篩選，方便不同族群查詢。",
+        "coding": "待人工編碼"
+      }
+    ],
+    "limit": 120,
+    "n": 8,
+    "note": "文字分類由組員人工編碼（P14／T-1）；報表不自動判斷語氣，coder 欄位保留空白＝待人工。"
+  },
+  "sql_notes": [
+    {
+      "key": "kpi.events_total",
+      "label": "KPI-1 事件總筆數",
+      "orm": "UIEvent.objects.filter(test_phase=<phase>).count()（--phase all 時不篩）",
+      "sql": "SELECT COUNT(*) FROM railway_uievent WHERE test_phase = 'real';",
+      "note": "一筆 event_id 一列；重送回報 duplicated，不新增列。"
+    },
+    {
+      "key": "kpi.sessions_total",
+      "label": "KPI-2 不同工作階段數",
+      "orm": "UIEvent.objects.filter(...).aggregate(Count('session_id', distinct=True))",
+      "sql": "SELECT COUNT(DISTINCT session_id) FROM railway_uievent WHERE test_phase = 'real';",
+      "note": "工作階段 ≠ 人數；同一 session 可跨頁產生多筆事件。"
+    },
+    {
+      "key": "kpi.likes_dislikes",
+      "label": "KPI-3／KPI-4 讚與倒讚",
+      "orm": "Feedback.objects.aggregate(Count('id', filter=Q(rating='like')), ...)",
+      "sql": "SELECT rating, COUNT(*) FROM railway_feedback GROUP BY rating;",
+      "note": "Feedback 沒有 test_phase 欄位，phase 篩選不作用於回饋（全表）。"
+    },
+    {
+      "key": "kpi.like_rate",
+      "label": "整體按讚率（附分母）",
+      "orm": "likes / feedback_total（denominator = like + dislike）",
+      "sql": "SELECT ROUND(100.0 * COUNT(*) FILTER (WHERE rating='like') / NULLIF(COUNT(*),0), 1) FROM railway_feedback;",
+      "note": "分母＝讚＋倒讚；分母 0 回 None（不是 0%）。"
+    },
+    {
+      "key": "kpi.feedback_per_session",
+      "label": "回饋率（回饋筆數÷工作階段數）",
+      "orm": "feedback_total / sessions_total（本檔衍生比率）",
+      "sql": "SELECT (SELECT COUNT(*) FROM railway_feedback)::numeric / NULLIF((SELECT COUNT(DISTINCT session_id) FROM railway_uievent WHERE test_phase = 'real'),0);",
+      "note": "衍生指標；分子為回饋全表、分母為所選 phase 的工作階段，口徑已揭露。"
+    },
+    {
+      "key": "fig1_daily",
+      "label": "FIG-1 每日操作趨勢",
+      "orm": "annotate(day=TruncDate('occurred_at')).values('day').annotate(Count('id'))",
+      "sql": "SELECT (occurred_at AT TIME ZONE 'Asia/Taipei')::date AS day, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY 1 ORDER BY 1;",
+      "note": "只列有事件的日期，不補 0；時區 Asia/Taipei。"
+    },
+    {
+      "key": "fig2_event_types",
+      "label": "FIG-2 事件類型排行（9 種固定順序）",
+      "orm": "values('event_type').annotate(Count('id'))，缺的補 0",
+      "sql": "SELECT event_type, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY event_type;",
+      "note": "順序凍結為契約 §2 的 9 種；總和＝KPI-1。"
+    },
+    {
+      "key": "fig3_pages",
+      "label": "FIG-4 各頁面操作次數（報告 P12）",
+      "orm": "values('page_id').annotate(Count('id'))，頁名由 PAGE_LABELS 轉中文",
+      "sql": "SELECT page_id, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY page_id ORDER BY 2 DESC;",
+      "note": "事件數不是瀏覽次數；page_id 未列白名單者顯示「未識別頁面（<id>）」。"
+    },
+    {
+      "key": "fig3_nav_targets",
+      "label": "FIG-3（選配）入口與導覽排行",
+      "orm": "filter(event_type='nav_click').values('target_id').annotate(Count('id'))[:8]",
+      "sql": "SELECT target_id, COUNT(*) FROM railway_uievent WHERE event_type='nav_click' AND test_phase = 'real' GROUP BY target_id ORDER BY 2 DESC LIMIT 8;",
+      "note": "只算 nav_click；第 9 名以後合併為「其他」。"
+    },
+    {
+      "key": "fig4_duration",
+      "label": "FIG-5 各頁面平均可見時間",
+      "orm": "filter(event_type='page_duration')，逐筆 parse data.visible_ms 後平均÷1000",
+      "sql": "SELECT page_id, AVG(((data->>'visible_ms')::numeric)/1000.0) FROM railway_uievent WHERE event_type='page_duration' AND test_phase = 'real' AND (data->>'visible_ms') ~ '^[0-9]+$' AND (data->>'visible_ms')::int > 0 GROUP BY page_id;",
+      "note": "只算可轉正整數的 visible_ms；無效值略過、不補 0；有效 n 逐頁標示。"
+    },
+    {
+      "key": "fig5_feedback",
+      "label": "FIG-6 各頁面回饋比較",
+      "orm": "Feedback.objects.values('page_id','rating').annotate(Count('id'))",
+      "sql": "SELECT page_id, rating, COUNT(*) FROM railway_feedback GROUP BY page_id, rating;",
+      "note": "分母＝該頁 like + dislike；phase 不作用（Feedback 無 test_phase）。"
+    },
+    {
+      "key": "cross_tab",
+      "label": "頁面 × 事件類型交叉表（P15）",
+      "orm": "values('page_id','event_type').annotate(Count('id'))",
+      "sql": "SELECT page_id, event_type, COUNT(*) FROM railway_uievent WHERE test_phase = 'real' GROUP BY page_id, event_type;",
+      "note": "同一筆事件只落在一個 event_type 欄，列總和＝fig3_pages。"
+    },
+    {
+      "key": "meta.phase_distribution",
+      "label": "test_phase 分布（不被 --phase 篩選影響）",
+      "orm": "UIEvent.objects.values('test_phase').annotate(Count('id'))",
+      "sql": "SELECT COALESCE(NULLIF(test_phase,''),'empty'), COUNT(*) FROM railway_uievent GROUP BY 1;",
+      "note": "空字串代表未標記階段的列；total 為全表筆數。"
+    }
+  ]
+}
