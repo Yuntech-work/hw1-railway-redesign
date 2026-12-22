@@ -6,27 +6,49 @@
     <div>
       <div class="summary__route">{{ origin.name }} <span class="summary__arrow">→</span> {{ destination.name }}</div>
       <div class="summary__when">
-        {{ travel_date|date:"Y 年 n 月 j 日（D）" }}｜出發時段 {{ start_time|time:"H:i" }} – {{ end_time|time:"H:i" }}｜<b>共 {{ total_count }} 班</b>
+        {{ travel_date|date:"Y 年 n 月 j 日（D）" }}｜出發時段 {{ start_time|time:"H:i" }} – {{ end_time|time:"H:i" }}｜<b>共 {{ total_count }} 班</b>{% if has_filters %}（全部 {{ base_count }} 班，已套用 {{ applied_filters|length }} 項篩選）{% endif %}
       </div>
     </div>
     <div class="summary__act">
-      <a class="btn btn--ghost" href="{% url 'railway:search' %}?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}">修改條件</a>
-      {% if trips %}<a class="btn btn--primary" href="{% url 'railway:booking_carriage' trips.0.pk %}?ticket_type={{ selected_ticket_type|urlencode }}">直接訂第一班</a>{% endif %}
+      <a class="btn btn--ghost" href="{% url 'railway:search' %}?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}{% if font_scale == 'lg' %}&mode=large{% endif %}">修改條件</a>
+      {% if first_bookable %}<a class="btn btn--primary" href="{% url 'railway:booking_carriage' first_bookable.pk %}?ticket_type={{ selected_ticket_type|urlencode }}">直接訂第一班（{{ first_bookable.departure_time|time:"H:i" }}）</a>{% endif %}
     </div>
   </div>
 
   <div class="card" style="margin-bottom:var(--sp-5)">
     <div class="card__body" style="padding:var(--sp-4) var(--sp-5)">
-      <div class="chips" role="group" aria-label="篩選條件">
-        <span style="font-size:var(--fs-xs);font-weight:700;color:var(--c-text-2);margin-right:4px">快速篩選</span>
-        {% for item in type_links %}
-          <a class="chip" href="{{ item.url }}" aria-pressed="{{ item.active|yesno:'true,false' }}">{{ item.obj.name }}{% if item.active %} <span class="chip__x">✕</span>{% endif %}</a>
-        {% endfor %}
-        <a class="chip" href="{{ filter_links.discount }}" aria-pressed="{{ discount|yesno:'true,false' }}">有優惠票{% if discount %} <span class="chip__x">✕</span>{% endif %}</a>
-        <a class="chip" href="{{ filter_links.available }}" aria-pressed="{{ available|yesno:'true,false' }}">有座位{% if available %} <span class="chip__x">✕</span>{% endif %}</a>
-        <a class="chip" href="{{ filter_links.pet }}" aria-pressed="{{ pet|yesno:'true,false' }}">可攜帶寵物{% if pet %} <span class="chip__x">✕</span>{% endif %}</a>
-        <a href="?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}" style="font-size:var(--fs-xs);font-weight:700;margin-left:6px">清除全部篩選</a>
+      <div class="filter-facets">
+        <span class="filter-facets__label">快速篩選</span>
+        <div class="chips" role="group" aria-label="車種篩選">
+          {% for item in type_links %}
+            <a class="chip chip--facet" href="{{ item.url }}" aria-pressed="{{ item.active|yesno:'true,false' }}"{% if not item.active and item.count == 0 %} aria-disabled="true" title="目前條件下沒有這類班次"{% endif %}>
+              {{ item.obj.name }}<span class="chip__n">{{ item.count }}</span>{% if item.active %} <span class="chip__x" aria-label="移除">✕</span>{% endif %}
+            </a>
+          {% endfor %}
+        </div>
+        <div class="chips" role="group" aria-label="其他篩選">
+          <a class="chip chip--facet" href="{{ filter_links.discount }}" aria-pressed="{{ discount|yesno:'true,false' }}"{% if not discount and facet_counts.discount == 0 %} aria-disabled="true" title="目前條件下沒有優惠票班次"{% endif %}>
+            有優惠票<span class="chip__n">{{ facet_counts.discount }}</span>{% if discount %} <span class="chip__x" aria-label="移除">✕</span>{% endif %}
+          </a>
+          <a class="chip chip--facet" href="{{ filter_links.available }}" aria-pressed="{{ available|yesno:'true,false' }}"{% if not available and facet_counts.available == 0 %} aria-disabled="true" title="目前條件下沒有有座位班次"{% endif %}>
+            有座位<span class="chip__n">{{ facet_counts.available }}</span>{% if available %} <span class="chip__x" aria-label="移除">✕</span>{% endif %}
+          </a>
+          <a class="chip chip--facet" href="{{ filter_links.pet }}" aria-pressed="{{ pet|yesno:'true,false' }}"{% if not pet and facet_counts.pet == 0 %} aria-disabled="true" title="目前條件下沒有可攜帶寵物班次"{% endif %}>
+            可攜帶寵物<span class="chip__n">{{ facet_counts.pet }}</span>{% if pet %} <span class="chip__x" aria-label="移除">✕</span>{% endif %}
+          </a>
+        </div>
+        {% if has_filters %}
+          <a href="{{ clear_filters_url }}" class="filter-facets__clear">清除全部篩選</a>
+        {% endif %}
       </div>
+      {% if has_filters %}
+        <div class="applied-filters" role="status" aria-live="polite" style="margin-top:var(--sp-3)">
+          <span class="applied-filters__label">已套用條件</span>
+          {% for item in applied_filters %}
+            <span class="applied-chip">{{ item.label }} <a href="{{ item.remove_url }}" class="applied-chip__x" aria-label="移除條件 {{ item.label }}">✕</a></span>
+          {% endfor %}
+        </div>
+      {% endif %}
     </div>
   </div>
 
@@ -35,34 +57,34 @@
       <div style="display:flex;align-items:center;gap:var(--sp-3);margin-bottom:var(--sp-3);flex-wrap:wrap">
         <h2 style="font-size:var(--fs-md)">符合條件的車次（{{ total_count }}）</h2>
         <div class="seg" style="margin-left:auto" role="group" aria-label="排序">
-          <a class="btn btn--quiet" href="{{ sort_time_url }}" style="min-height:36px;padding:0 12px" {% if sort == 'departure' %}aria-current="true"{% endif %}>依出發時間</a>
-          <a class="btn btn--quiet" href="{{ sort_price_url }}" style="min-height:36px;padding:0 12px" {% if sort == 'price' %}aria-current="true"{% endif %}>依票價</a>
+          <a class="seg__link" href="{{ sort_time_url }}" {% if sort == 'departure' %}aria-current="true"{% endif %}>依出發時間</a>
+          <a class="seg__link" href="{{ sort_price_url }}" {% if sort == 'price' %}aria-current="true"{% endif %}>依票價</a>
         </div>
       </div>
 
       <form id="compare-form" method="get" action="{% url 'railway:compare' %}">
         <div class="trains">
           {% for trip in trips %}
-            <article class="train train--{{ trip.train.train_type.category }} {% if trip.is_recommended %}train--best{% endif %}">
+            <article class="train train--{{ trip.train.train_type.category }} {% if trip.is_recommended and trip.is_bookable %}train--best{% endif %}">
               <div>
                 <div class="train__id">
                   <span>{{ trip.train.number }}</span>
                   <span class="train__kind">{{ trip.train.train_type.name }}</span>
-                  {% if trip.is_recommended %}<span class="tag tag--best">建議選擇</span>{% endif %}
+                  {% if trip.is_recommended and trip.is_bookable %}<span class="tag tag--best">建議選擇</span>{% endif %}
                   {% if trip.has_discount %}<span class="tag tag--disc">優惠車次</span>{% endif %}
                   {% if trip.is_sold_out %}<span class="tag tag--full">已額滿</span>{% endif %}
                 </div>
-                <div class="train__via">經由 {{ trip.train.via|default:"—" }}｜剩餘 {{ trip.available_seats }} 席</div>
+                <div class="train__via">經由 {{ trip.train.via|default:"—" }}｜{% if trip.is_sold_out %}本班已無剩餘座位{% else %}剩餘 {{ trip.available_seats }} 席{% endif %}</div>
               </div>
               <div class="train__time">
                 <div>
                   <div class="train__t">{{ trip.departure_time|time:"H:i" }}</div>
-                  <div class="train__dur">{{ trip.origin.name }} {{ trip.departure_time|time:"H:i" }}</div>
+                  <div class="train__dur">{{ trip.origin.name }} 出發</div>
                 </div>
                 <div class="train__line" aria-hidden="true"></div>
                 <div>
                   <div class="train__t">{{ trip.arrival_time|time:"H:i" }}</div>
-                  <div class="train__dur">{{ trip.destination.name }} {{ trip.arrival_time|time:"H:i" }}</div>
+                  <div class="train__dur">{{ trip.destination.name }} 抵達</div>
                 </div>
                 <div class="train__dur" style="margin-left:8px">{{ trip.duration_label }}</div>
               </div>
@@ -75,7 +97,7 @@
                   <a class="btn {% if trip.is_recommended %}btn--primary{% else %}btn--secondary{% endif %}" href="{% url 'railway:booking_carriage' trip.pk %}?ticket_type={{ selected_ticket_type|urlencode }}">訂票</a>
                 {% else %}
                   <div class="train__full">本班已售完</div>
-                  <a class="btn btn--ghost" href="?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}">查看其他班次</a>
+                  <a class="btn btn--ghost" href="?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}&available=1">只看有座位</a>
                 {% endif %}
                 <label class="compare-check">
                   <input type="checkbox" name="ids" value="{{ trip.pk }}"> 加入比較
@@ -85,10 +107,27 @@
           {% empty %}
             <div class="empty">
               <div class="empty__title">這個條件下沒有符合的班次</div>
-              <p>試試看放寬時段、移除篩選，或改用其他日期。</p>
+              {% if base_count == 0 %}
+                <p>{{ travel_date|date:"n 月 j 日（D）" }} {{ origin.name }} → {{ destination.name }} 在 {{ start_time|time:"H:i" }}–{{ end_time|time:"H:i" }} 沒有班次。</p>
+                <p class="text-small muted" style="margin-top:var(--sp-2)">試試看其他日期、放寬出發時段，或改選其他起訖站。</p>
+              {% else %}
+                <p>這一天有 {{ base_count }} 班，但都被目前的篩選條件排除了。</p>
+                <p class="text-small muted" style="margin-top:var(--sp-2)">移除部分篩選條件，就能看到符合的班次。</p>
+              {% endif %}
+              {% if alternative_dates %}
+                <div class="alt-dates" role="group" aria-label="其他有班次的日期">
+                  <span class="alt-dates__label">最近有班次的日期：</span>
+                  {% for item in alternative_dates %}
+                    <a class="btn btn--secondary" href="{{ item.url }}">{{ item.date|date:"n/j（D）" }}</a>
+                  {% endfor %}
+                </div>
+              {% endif %}
               <div class="btn-row" style="justify-content:center;margin-top:var(--sp-4)">
-                <a class="btn btn--primary" href="{% url 'railway:search' %}">重新查詢</a>
-                <a class="btn btn--ghost" href="?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}">清除篩選</a>
+                <a class="btn btn--primary" href="{% url 'railway:search' %}?from={{ origin.name|urlencode }}&to={{ destination.name|urlencode }}&date={{ travel_date|date:'Y-m-d' }}">修改查詢條件</a>
+                {% if has_filters %}
+                  <a class="btn btn--ghost" href="{{ clear_filters_url }}">清除篩選（看全部 {{ base_count }} 班）</a>
+                {% endif %}
+                <a class="btn btn--quiet" href="{% url 'railway:search' %}">重新查詢</a>
               </div>
             </div>
           {% endfor %}

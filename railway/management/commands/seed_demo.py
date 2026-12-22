@@ -30,6 +30,7 @@ STATIONS = [
     ("1040", "苗栗", "Miaoli", "苗栗縣", 50),
     ("3300", "臺中", "Taichung", "臺中市", 60),
     ("3310", "彰化", "Changhua", "彰化縣", 70),
+    ("3315", "斗六", "Douliu", "雲林縣", 75),
     ("3320", "嘉義", "Chiayi", "嘉義市", 80),
     ("3330", "臺南", "Tainan", "臺南市", 90),
     ("3340", "高雄", "Kaohsiung", "高雄市", 100),
@@ -79,6 +80,8 @@ TICKET_TYPES = [
 
 ROUTE_PLANS = [
     ("臺北", "臺中", "臺北→臺中", 500, 250, 355, 250, 250, 134, ["300", "1401", "101", "3000", "1017", "111"]),
+    ("臺北", "斗六", "臺北→斗六", 583, 291, 414, 291, 291, 160, ["1017", "111", "203", "3000"]),
+    ("斗六", "臺北", "斗六→臺北", 583, 291, 414, 291, 291, 160, ["203", "111", "3000", "1017"]),
     ("臺北", "高雄", "臺北→高雄", 843, 421, 598, 421, 421, 300, ["101", "111", "203", "300"]),
     ("臺中", "臺南", "臺中→臺南", 220, 110, 156, 110, 110, 90, ["3000", "501", "1017"]),
     ("花蓮", "臺北", "花蓮→臺北", 440, 220, 312, 220, 220, 140, ["203", "111", "3000"]),
@@ -196,8 +199,29 @@ class Command(BaseCommand):
 
         today = timezone.localdate()
         trip_count = 0
+        # 以「今天起 15 天」為滾動窗口：每次執行只補不存在的日期，舊日期保留。
+        # 建議班次：每條路線挑選 07:00–10:00 之間、行駛時間最短且有座位的班次。
+        recommended_keys = set()
+        for origin_name, destination_name, _label, _full, _discount, _student, _senior, _child, _duration, train_numbers in ROUTE_PLANS:
+            route_trains = {number: trains[number] for number in train_numbers}
+            fastest = min(route_trains.values(), key=lambda item: (item.duration_min, item.number))
+            keys = []
+            for index, departure_text in enumerate(DEPARTURES if origin_name == "臺北" and destination_name == "臺中" else DEPARTURES[:8]):
+                hour, minute = map(int, departure_text.split(":"))
+                if not (7 <= hour < 10):
+                    continue
+                train_number = train_numbers[index % len(train_numbers)]
+                if trains[train_number].pk == fastest.pk:
+                    keys.append(departure_text)
+            if keys:
+                recommended_keys.add((origin_name, destination_name, keys[0]))
+        # 以「今天起 15 天」為滾動窗口：每次執行只補不存在的日期，舊日期保留。
+        # 效能：先組好當日所有 Trip，再一次 bulk_create，再對應建立 TripCarriage；
+        # 避免在遠端 Neon 上逐筆來回（實測逐筆會超過 2 分鐘）。
         for offset in range(15):
             travel_date = today + timedelta(days=offset)
+            pending_trips = []
+            pending_meta = []
             for origin_name, destination_name, label, full, discount, student, senior, child, duration, train_numbers in ROUTE_PLANS:
                 origin = stations[origin_name]
                 destination = stations[destination_name]
@@ -211,23 +235,12 @@ class Command(BaseCommand):
                     departure = time(hour, minute)
                     arrival_dt = datetime.combine(travel_date, departure) + timedelta(minutes=duration)
                     sold_out = (train_number == "1013" and departure_text == "13:00") or index == (22 if len(route_departures) == 24 else 6)
+                    is_recommended = (
+                        (origin_name, destination_name, departure_text) in recommended_keys and not sold_out
+                    )
                     total_seats = 0
                     available = 0
-                    trip = Trip.objects.create(
-                        train=train,
-                        travel_date=travel_date,
-                        origin=origin,
-                        destination=destination,
-                        departure_time=departure,
-                        arrival_time=arrival_dt.time(),
-                        duration_min=duration,
-                        full_fare=full,
-                        discount_fare=discount,
-                        has_discount=discount is not None,
-                        is_recommended=(train_number == "300" and departure_text == "07:00" and origin_name == "臺北" and destination_name == "臺中"),
-                        status="full" if sold_out else "scheduled",
-                        notes="本班次為示範資料。",
-                    )
+                    carriage_rows = []
                     for code, _, _, surcharge, _ in CARRIAGES:
                         if sold_out:
                             seats = 0
@@ -240,20 +253,49 @@ class Command(BaseCommand):
                         else:
                             seats = 20
                         fare = full + surcharge
-                        TripCarriage.objects.create(
-                            trip=trip,
-                            carriage_type=carriages[code],
-                            fare=fare,
-                            total_seats=max(seats, 1) if not sold_out else 12,
-                            available_seats=seats,
-                        )
+                        carriage_rows.append((carriages[code], fare, max(seats, 1) if not sold_out else 12, seats))
                         total_seats += max(seats, 1) if not sold_out else 12
                         available += seats
-                    trip.total_seats = total_seats
-                    trip.available_seats = available
-                    trip.save(update_fields=["total_seats", "available_seats"])
-                    trip_count += 1
+                    pending_trips.append(
+                        Trip(
+                            train=train,
+                            travel_date=travel_date,
+                            origin=origin,
+                            destination=destination,
+                            departure_time=departure,
+                            arrival_time=arrival_dt.time(),
+                            duration_min=duration,
+                            full_fare=full,
+                            discount_fare=discount,
+                            has_discount=discount is not None,
+                            is_recommended=is_recommended,
+                            total_seats=total_seats,
+                            available_seats=available,
+                            status="full" if sold_out else "scheduled",
+                            notes="本班次為示範資料。",
+                        )
+                    )
+                    pending_meta.append(carriage_rows)
+            if not pending_trips:
+                continue
+            Trip.objects.bulk_create(pending_trips, batch_size=200)
+            carriage_objs = []
+            for trip, carriage_rows in zip(pending_trips, pending_meta):
+                for carriage_type, fare, total_seats, available_seats in carriage_rows:
+                    carriage_objs.append(
+                        TripCarriage(
+                            trip=trip,
+                            carriage_type=carriage_type,
+                            fare=fare,
+                            total_seats=total_seats,
+                            available_seats=available_seats,
+                        )
+                    )
+            TripCarriage.objects.bulk_create(carriage_objs, batch_size=500)
+            trip_count += len(pending_trips)
 
+        # 已過期的維護公告不再顯示（時間範圍設為 11/14 當天）
+        last_day = today + timedelta(days=14)
         if not Announcement.objects.filter(title__startswith="11/14 系統維護").exists():
             Announcement.objects.create(
                 title="11/14 系統維護",
@@ -268,6 +310,22 @@ class Command(BaseCommand):
                 kind="info",
                 is_active=True,
             )
+        Announcement.objects.filter(title__startswith="11/14 系統維護").update(
+            starts_at=timezone.make_aware(datetime(2026, 11, 1, 0, 0)),
+            ends_at=timezone.make_aware(datetime(2026, 11, 14, 23, 59)),
+        )
+        # 當月示範資料公告：班次已自動更新到 15 天內
+        month_label = f"{last_day.month}/{last_day.day}"
+        demo_title = f"示範資料更新（{month_label} 前）"
+        Announcement.objects.update_or_create(
+            title__startswith="示範資料更新",
+            defaults={
+                "title": demo_title,
+                "body": f"本次示範班次已更新至 {last_day.month} 月 {last_day.day} 日，查詢時請選擇 15 天內的日期；新增雲林斗六站與相關路線。",
+                "kind": "info",
+                "is_active": True,
+            },
+        )
 
         ServiceStatus.objects.update_or_create(
             system="booking",

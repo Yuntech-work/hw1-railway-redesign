@@ -7,51 +7,64 @@
   <p class="page-sub">以下票價依資料庫中的票價規則呈現。所有價格均含稅，無另加收服務費；實際可售數量以訂票時為準。</p>
 
   <form method="get" class="card" style="margin-bottom:var(--sp-5)">
+    <input type="hidden" name="fares" value="find">
     <div class="card__body">
       <div class="grid grid--3" style="gap:var(--sp-4);align-items:end">
         <div class="field" style="margin:0">
           <label class="field__label" for="fare-from">出發站</label>
           <select class="select" id="fare-from" name="from">
-            <option value="">全部</option>
-            {% for station in stations %}<option value="{{ station.name }}" {% if selected_from == station.name %}selected{% endif %}>{{ station.name }}</option>{% endfor %}
+            <option value="">全部（有票價規則的車站）</option>
+            {% for station in eligible_origins %}<option value="{{ station.name }}" {% if selected_from == station.name %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
           </select>
         </div>
         <div class="field" style="margin:0">
           <label class="field__label" for="fare-to">抵達站</label>
           <select class="select" id="fare-to" name="to">
-            <option value="">全部</option>
-            {% for station in stations %}<option value="{{ station.name }}" {% if selected_to == station.name %}selected{% endif %}>{{ station.name }}</option>{% endfor %}
+            <option value="">全部（有票價規則的車站）</option>
+            {% for station in eligible_destinations %}<option value="{{ station.name }}" {% if selected_to == station.name %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
           </select>
         </div>
         <div><button class="btn btn--secondary btn--block" type="submit">篩選票價</button></div>
       </div>
+      <p class="text-small muted" style="margin-top:var(--sp-3);margin-bottom:0">目前有票價資料的路線：{% for a, b in route_pairs %}<span class="route-pill">{{ a }} → {{ b }}</span>{% if not forloop.last %} {% endif %}{% endfor %}</p>
     </div>
   </form>
 
-  <div class="section-title">票價規則</div>
-  <div class="table-wrap" style="margin-bottom:var(--sp-6)">
-    <table class="table">
-      <thead>
-        <tr><th>區間</th><th>車種</th><th class="num">全票</th><th class="num">優惠票</th><th class="num">學生票</th><th class="num">敬老票</th><th class="num">兒童票</th><th class="num">電子票折扣</th></tr>
-      </thead>
-      <tbody>
-        {% for rule in rules %}
-          <tr>
-            <td>{{ rule.origin.name }} → {{ rule.destination.name }}</td>
-            <td>{{ rule.train_type.name|default:"全部車種" }}</td>
-            <td class="num">${{ rule.full_fare }}</td>
-            <td class="num">{% if rule.discount_fare %}${{ rule.discount_fare }}{% else %}—{% endif %}</td>
-            <td class="num">{% if rule.student_fare %}${{ rule.student_fare }}{% else %}—{% endif %}</td>
-            <td class="num">{% if rule.senior_fare %}${{ rule.senior_fare }}{% else %}—{% endif %}</td>
-            <td class="num">{% if rule.child_fare %}${{ rule.child_fare }}{% else %}—{% endif %}</td>
-            <td class="num">{% if rule.e_ticket_discount %}折 ${{ rule.e_ticket_discount }}{% else %}—{% endif %}</td>
-          </tr>
-        {% empty %}
-          <tr><td colspan="8" class="muted">目前沒有符合條件的票價規則。</td></tr>
-        {% endfor %}
-      </tbody>
-    </table>
-  </div>
+  <div class="section-title">票價規則{% if has_filter %}（符合 {{ rule_count }} 筆）{% endif %}</div>
+  {% if rules %}
+    <div class="table-wrap" style="margin-bottom:var(--sp-6)">
+      <table class="table">
+        <thead>
+          <tr><th>區間</th><th>車種</th><th class="num">全票</th><th class="num">優惠票</th><th class="num">學生票</th><th class="num">敬老票</th><th class="num">兒童票</th><th class="num">電子票折扣</th></tr>
+        </thead>
+        <tbody>
+          {% for rule in rules %}
+            <tr>
+              <td>{{ rule.origin.name }} → {{ rule.destination.name }}</td>
+              <td>{{ rule.train_type.name|default:"全部車種" }}</td>
+              <td class="num">${{ rule.full_fare }}</td>
+              <td class="num">{% if rule.discount_fare %}${{ rule.discount_fare }}{% else %}—{% endif %}</td>
+              <td class="num">{% if rule.student_fare %}${{ rule.student_fare }}{% else %}—{% endif %}</td>
+              <td class="num">{% if rule.senior_fare %}${{ rule.senior_fare }}{% else %}—{% endif %}</td>
+              <td class="num">{% if rule.child_fare %}${{ rule.child_fare }}{% else %}—{% endif %}</td>
+              <td class="num">{% if rule.e_ticket_discount %}折 ${{ rule.e_ticket_discount }}{% else %}—{% endif %}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty card" style="margin-bottom:var(--sp-6)">
+      <div class="empty__title">這個{% if selected_from and selected_to %}{{ selected_from }} → {{ selected_to }}{% else %}條件{% endif %}目前沒有票價資料</div>
+      <p>本站示範資料目前只有下列路線的票價規則；請換一組起訖站，或改用下方票價表查詢可用路線。</p>
+      <div class="alt-dates" role="group" aria-label="有票價的路線">
+        {% for a, b in route_pairs %}<a class="btn btn--secondary" href="?fares=find&from={{ a|urlencode }}&to={{ b|urlencode }}">{{ a }} → {{ b }}</a>{% endfor %}
+      </div>
+      <div class="btn-row" style="justify-content:center;margin-top:var(--sp-4)">
+        <a class="btn btn--primary" href="{% url 'railway:fares' %}?fares=find">清除篩選，顯示全部票價</a>
+      </div>
+    </div>
+  {% endif %}
 
   <div class="section-title">我符合哪一種優惠？</div>
   <div class="grid grid--3" style="margin-bottom:var(--sp-5)">

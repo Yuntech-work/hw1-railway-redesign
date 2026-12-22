@@ -1,4 +1,4 @@
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 
 from django.core.exceptions import ValidationError
 from django.db import transaction
@@ -6,6 +6,9 @@ from django.db.models import Q
 from django.utils import timezone
 
 from .models import Booking, Passenger, SavedPassenger, Station, TicketType, Trip, TripCarriage
+
+
+SEARCH_WINDOW_DAYS = 15
 
 
 def parse_date(value, default=None):
@@ -25,6 +28,72 @@ def parse_time(value, default):
         return datetime.strptime(value, "%H:%M").time()
     except (TypeError, ValueError):
         return default
+
+
+def search_window(today=None):
+    """Return (first_day, last_day) of the rolling 15-day booking window."""
+    first_day = today or timezone.localdate()
+    return first_day, first_day + timedelta(days=SEARCH_WINDOW_DAYS - 1)
+
+
+def next_trip_date(origin=None, destination=None, start_date=None, days=SEARCH_WINDOW_DAYS):
+    """First date in the search window that still has a bookable/visible trip.
+
+    Today only counts trips that have not departed yet (same rule as search_trips).
+    Falls back to start_date when nothing is found, so callers never get None.
+    """
+    today = timezone.localdate()
+    start = start_date or today
+    if start < today:
+        start = today
+    end = start + timedelta(days=days - 1)
+    qs = Trip.objects.filter(
+        travel_date__gte=start,
+        travel_date__lte=end,
+        status__in=["scheduled", "full"],
+    )
+    if origin is not None:
+        qs = qs.filter(origin=origin)
+    if destination is not None:
+        qs = qs.filter(destination=destination)
+    qs = qs.filter(
+        Q(travel_date__gt=today) | Q(travel_date=today, departure_time__gt=timezone.localtime().time())
+    )
+    return qs.order_by("travel_date").values_list("travel_date", flat=True).first() or start
+
+
+def upcoming_trip_dates(origin, destination, start_date=None, days=SEARCH_WINDOW_DAYS, limit=3):
+    """Distinct dates with departures for a route, starting at start_date."""
+    today = timezone.localdate()
+    start = max(start_date or today, today)
+    end = start + timedelta(days=days - 1)
+    qs = (
+        Trip.objects.filter(
+            origin=origin,
+            destination=destination,
+            travel_date__gte=start,
+            travel_date__lte=end,
+            status__in=["scheduled", "full"],
+        )
+        .filter(Q(travel_date__gt=today) | Q(travel_date=today, departure_time__gt=timezone.localtime().time()))
+        .order_by("travel_date")
+        .values_list("travel_date", flat=True)
+        .distinct()
+    )
+    return list(qs[:limit])
+
+
+def station_groups():
+    """Stations grouped by county/city for <optgroup> selects."""
+    groups = []
+    index = {}
+    for station in Station.objects.filter(is_active=True).order_by("sort_order", "code"):
+        city = station.city or "其他"
+        if city not in index:
+            index[city] = {"city": city, "stations": []}
+            groups.append(index[city])
+        index[city]["stations"].append(station)
+    return groups
 
 
 def resolve_station(name, default_code="1000"):

@@ -13,25 +13,36 @@
         <div class="grid grid--stations" style="gap:var(--sp-4);align-items:end">
           <div class="field" style="margin:0">
             <label class="field__label" for="from">出發站 <span class="field__req" aria-hidden="true">*</span></label>
-            <input class="input" id="from" name="from" value="{{ default_from }}" list="stations-from" data-station-autocomplete autocomplete="off" required>
-            <div class="field__hint" id="from-hint">輸入後請從建議清單中選擇</div>
+            <select class="select" id="from" name="from" required>
+              {% for group in station_groups %}
+                <optgroup label="{{ group.city }}">
+                  {% for station in group.stations %}<option value="{{ station.name }}" {% if station.name == default_from %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+            <div class="field__hint" id="from-hint">依縣市分組，點選即可選擇</div>
           </div>
           <button class="swap" type="button" id="swap-stations" title="交換出發站與抵達站" aria-label="交換出發站與抵達站">⇄</button>
           <div class="field" style="margin:0">
             <label class="field__label" for="to">抵達站 <span class="field__req" aria-hidden="true">*</span></label>
-            <input class="input" id="to" name="to" value="{{ default_to }}" list="stations-to" data-station-autocomplete autocomplete="off" required>
-            <div class="field__hint" id="to-hint">輸入後請從建議清單中選擇</div>
+            <select class="select" id="to" name="to" required>
+              {% for group in station_groups %}
+                <optgroup label="{{ group.city }}">
+                  {% for station in group.stations %}<option value="{{ station.name }}" {% if station.name == default_to %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+            <div class="field__hint" id="to-hint">依縣市分組，點選即可選擇</div>
           </div>
         </div>
-        <datalist id="stations-from">{% for station in stations %}<option value="{{ station.name }}">{{ station.city }}</option>{% endfor %}</datalist>
-        <datalist id="stations-to">{% for station in stations %}<option value="{{ station.name }}">{{ station.city }}</option>{% endfor %}</datalist>
 
         <hr style="border:0;border-top:1px solid var(--c-border);margin:var(--sp-5) 0">
 
         <div class="grid grid--3" style="gap:var(--sp-4);align-items:end">
           <div class="field" style="margin:0">
             <label class="field__label" for="date">出發日期</label>
-            <input class="input" id="date" name="date" type="date" value="{{ default_date }}" min="{{ today|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+            <input class="input" id="date" name="date" type="date" value="{{ default_date }}" min="{{ min_date }}" max="{{ max_date }}">
+            <div class="field__hint">可查詢 {{ min_date_label }}–{{ max_date_label }}（{{ window_days }} 天）；預設為最近有班次的日期</div>
           </div>
           <div class="field" style="margin:0">
             <span class="field__label" id="tz-label">出發時段</span>
@@ -64,14 +75,14 @@
 
         <div class="btn-row" style="margin-top:var(--sp-5)">
           <button class="btn btn--accent btn--lg" type="submit">查詢班次</button>
-          <a class="btn btn--quiet" href="{% url 'railway:search' %}">清除條件</a>
+          <a class="btn btn--quiet" href="{% url 'railway:search' %}{% if font_scale == 'lg' %}?mode=large{% endif %}">清除條件</a>
         </div>
       </div>
     </div>
   </form>
 
   <div class="helper">
-    <span class="text-small">查詢結果只顯示 <b>15 天內</b>的班次。若要查詢更早日期，請改用「時刻表查詢」。目前示範資料保留最近 15 天。</span>
+    <span class="text-small">查詢結果會列出 {{ window_days }} 天內「出發時段」內的班次；若某天已無班次，系統會預設帶你到最近有班次的日期。</span>
   </div>
 </div>
 {% endblock %}

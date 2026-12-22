@@ -5,6 +5,9 @@
 
   function syncFontButton() {
     if (fsButton) fsButton.setAttribute('aria-pressed', root.dataset.fontscale === 'lg' ? 'true' : 'false');
+    // 大字模式同時把 body 加上 fs-large，讓版面跟著加寬（修正回饋：大字模式上方跑版）
+    root.classList.toggle('fs-large', root.dataset.fontscale === 'lg');
+    if (fsButton) fsButton.textContent = root.dataset.fontscale === 'lg' ? '標準' : '大字';
   }
 
   if (fsButton) {
@@ -24,6 +27,18 @@
   // 使用者手動選過大字，就延續偏好（伺服器端也會依會員設定帶入）。
   if (localStorage.getItem('tw-fontscale') === 'lg') root.dataset.fontscale = 'lg';
   syncFontButton();
+
+  // 首頁「檢視模式」切換：大字模式要把偏好寫入 localStorage，讓全站一致
+  document.addEventListener('click', function (event) {
+    const link = event.target.closest && event.target.closest('.mode-switch__item');
+    if (!link) return;
+    const href = link.getAttribute('href') || '';
+    if (/[?&]mode=large/.test(href)) {
+      localStorage.setItem('tw-fontscale', 'lg');
+    } else if (/[?&]mode=novice/.test(href) || href.endsWith('/')) {
+      localStorage.removeItem('tw-fontscale');
+    }
+  });
 
   // 回到頂端
   const backtop = document.getElementById('backtop');
@@ -54,6 +69,9 @@
       const value = from.value;
       from.value = to.value;
       to.value = value;
+      // 換站後重整一次 autocomplete 選項（欄位可能從 input 變成 select，反之亦然）
+      from.dispatchEvent(new Event('change', { bubbles: true }));
+      to.dispatchEvent(new Event('change', { bubbles: true }));
     });
   }
 

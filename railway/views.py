@@ -31,14 +31,19 @@ from .models import (
     TripCarriage,
 )
 from .services import (
+    SEARCH_WINDOW_DAYS,
     available_ticket_types,
     calculate_fare,
     cancel_booking,
     create_booking,
+    next_trip_date,
     parse_date,
+    search_window,
     search_trips,
+    station_groups,
     station_suggestions,
     trip_is_past,
+    upcoming_trip_dates,
 )
 
 
@@ -76,6 +81,22 @@ def _set_param_url(request, key, value):
     return f"?{params.urlencode()}"
 
 
+def _toggle_list_url(request, key, value):
+    """Add/remove one value in a multi-value query param (e.g. type=TCR&type=CHU)."""
+    params = request.GET.copy()
+    current = params.getlist(key)
+    if value in current:
+        current = [item for item in current if item != value]
+    else:
+        current.append(value)
+    if current:
+        params.setlist(key, current)
+    else:
+        params.pop(key, None)
+    params.pop("page", None)
+    return f"?{params.urlencode()}"
+
+
 def home(request):
     today = timezone.localdate()
     announcements = [item for item in Announcement.objects.filter(is_active=True)[:5] if item.is_current]
@@ -86,6 +107,11 @@ def home(request):
         status__in=["scheduled", "full"],
         departure_time__gt=timezone.localtime().time(),
     ).count()
+    # 「今天查不到班次」的根因修正：預設日期改為臺北→臺中最近有班次的一天
+    home_origin = Station.objects.filter(code="1000", is_active=True).first()
+    home_destination = Station.objects.filter(code="3300", is_active=True).first()
+    default_date = next_trip_date(home_origin, home_destination, today)
+    _first_day, _last_day = search_window(today)
     mode = request.GET.get("mode", "")
     member_bookings = None
     if request.user.is_authenticated:
@@ -93,11 +119,16 @@ def home(request):
 
     context = {
         "today": today,
+        "default_date": default_date,
+        "max_date": _last_day,
+        "default_from_name": "臺北",
+        "default_to_name": "臺中",
         "announcements": announcements,
         "today_trips": today_trips,
         "mode": mode,
         "member_bookings": member_bookings,
         "stations": Station.objects.filter(is_active=True),
+        "station_groups": station_groups(),
         "ticket_types": available_ticket_types(),
         "page_title": "首頁",
     }
@@ -106,15 +137,40 @@ def home(request):
 
 def search_form(request):
     today = timezone.localdate()
+    first_day, last_day = search_window(today)
+    station_list = list(Station.objects.filter(is_active=True))
+    origin = Station.objects.filter(code="1000", is_active=True).first() or (station_list[0] if station_list else None)
+    destination = Station.objects.filter(code="3300", is_active=True).first() or (
+        station_list[1] if len(station_list) > 1 else origin
+    )
+    selected_from = request.GET.get("from") or (origin.name if origin else "")
+    selected_to = request.GET.get("to") or (destination.name if destination else "")
+    # 使用者指定站名時查 DB；找不到就回到預設站，日期也依「實際要查的站」決定
+    origin = Station.objects.filter(name=selected_from, is_active=True).first() or origin
+    destination = Station.objects.filter(name=selected_to, is_active=True).first() or destination
+    if origin:
+        selected_from = origin.name
+    if destination:
+        selected_to = destination.name
+    requested_date = request.GET.get("date")
+    if requested_date:
+        default_date = requested_date
+    else:
+        default_date = next_trip_date(origin, destination, today).isoformat()
     context = {
         "today": today,
-        "max_date": today + timedelta(days=14),
-        "stations": Station.objects.filter(is_active=True),
+        "min_date": first_day.isoformat(),
+        "max_date": last_day.isoformat(),
+        "min_date_label": f"{first_day.month}/{first_day.day}",
+        "max_date_label": f"{last_day.month}/{last_day.day}",
+        "window_days": SEARCH_WINDOW_DAYS,
+        "stations": station_list,
+        "station_groups": station_groups(),
         "ticket_types": available_ticket_types(),
         "page_title": "訂票查詢",
-        "default_date": request.GET.get("date") or today.isoformat(),
-        "default_from": request.GET.get("from") or "臺北",
-        "default_to": request.GET.get("to") or "臺中",
+        "default_date": default_date,
+        "default_from": selected_from,
+        "default_to": selected_to,
         "default_start": request.GET.get("start") or "06:00",
         "default_end": request.GET.get("end") or "23:59",
         "default_ticket_type": request.GET.get("ticket_type") or "full",
@@ -123,16 +179,69 @@ def search_form(request):
 
 
 def search_results(request):
-    qs, meta = search_trips(request.GET)
-    if meta["origin"] and meta["destination"] and meta["origin"].pk == meta["destination"].pk:
+    origin_name = request.GET.get("from")
+    destination_name = request.GET.get("to")
+    requested_params = request.GET.copy()
+    requested_date = requested_params.get("date")
+    auto_date_applied = False
+    if not requested_date:
+        # 沒有帶日期就自動選最近有班次的一天，不再默默查「今天」而得到 0 班。
+        # 直接在 view 內把日期填進 params（不 redirect），讓 /search/results/ 永遠是 200。
+        station_list = list(Station.objects.filter(is_active=True))
+        default_origin = Station.objects.filter(code="1000", is_active=True).first() or (station_list[0] if station_list else None)
+        default_destination = Station.objects.filter(code="3300", is_active=True).first() or (
+            station_list[1] if len(station_list) > 1 else default_origin
+        )
+        origin = Station.objects.filter(name=origin_name, is_active=True).first() or default_origin
+        destination = Station.objects.filter(name=destination_name, is_active=True).first() or default_destination
+        auto_date = next_trip_date(origin, destination)
+        requested_params["date"] = auto_date.isoformat()
+        requested_params["date_auto"] = "1"
+        requested_date = auto_date.isoformat()
+        auto_date_applied = True
+    qs, meta = search_trips(requested_params)
+    same_station = meta["origin"] and meta["destination"] and meta["origin"].pk == meta["destination"].pk
+    if same_station:
         messages.warning(request, "出發站與抵達站不可相同，已為你顯示預設路線。")
         qs, meta = search_trips({"from": "臺北", "to": "臺中", "date": meta["travel_date"].isoformat()})
+
+    # 未加任何「額外篩選」時的基準查詢：用來做 facet 筆數與「清除篩選」判斷
+    base_params = {"from": meta["origin"].name, "to": meta["destination"].name, "date": meta["travel_date"].isoformat()}
+    for key in ("start", "end", "ticket_type"):
+        if requested_params.get(key):
+            base_params[key] = requested_params.get(key)
+    base_qs, _ = search_trips(base_params)
+    base_count = base_qs.count()
+    if base_count == 0 and not meta["train_types"] and not meta["discount"] and not meta["available"] and not meta["pet"]:
+        # 原始班次即為 0（例如日期已無資料）：偶爾也查一下基礎條件
+        base_count = base_qs.count()
+
+    def facet_qs(exclude=None):
+        """base_qs + 目前所有篩選，但排除正在計算筆數的那一項（facet 慣例）。"""
+        q = base_qs
+        if exclude != "type" and meta["train_types"]:
+            q = q.filter(train__train_type__code__in=meta["train_types"])
+        if exclude != "discount" and meta["discount"]:
+            q = q.filter(has_discount=True)
+        if exclude != "available" and meta["available"]:
+            q = q.filter(available_seats__gt=0)
+        if exclude != "pet" and meta["pet"]:
+            q = q.filter(train__has_pet=True)
+        return q
+
+    train_types = list(TrainType.objects.all())
+    facet_type_counts = {
+        item.code: facet_qs(exclude="type").filter(train__train_type__code=item.code).count()
+        for item in train_types
+    }
+    facet_discount = facet_qs(exclude="discount").filter(has_discount=True).count()
+    facet_available = facet_qs(exclude="available").filter(available_seats__gt=0).count()
+    facet_pet = facet_qs(exclude="pet").filter(train__has_pet=True).count()
 
     paginator = Paginator(qs, 6)
     page_obj = paginator.get_page(request.GET.get("page"))
     total_count = qs.count()
 
-    train_types = TrainType.objects.all()
     page_params = request.GET.copy()
     page_params.pop("page", None)
     filter_links = {
@@ -147,24 +256,72 @@ def search_results(request):
             {
                 "obj": train_type,
                 "active": selected,
-                "url": _set_param_url(request, "type", train_type.code)
-                if not selected
-                else _set_param_url(request, "type", ""),
+                "count": facet_type_counts[train_type.code],
+                "url": _toggle_list_url(request, "type", train_type.code),
             }
         )
 
+    applied_filters = []
+    type_name_by_code = {item.code: item.name for item in train_types}
+    for code in meta["train_types"]:
+        applied_filters.append(
+            {
+                "label": type_name_by_code.get(code, code),
+                "remove_url": _toggle_list_url(request, "type", code),
+                "kind": "type",
+            }
+        )
+    for key, label, active in (
+        ("discount", "有優惠票", meta["discount"]),
+        ("available", "有座位", meta["available"]),
+        ("pet", "可攜帶寵物", meta["pet"]),
+    ):
+        if active:
+            applied_filters.append({"label": label, "remove_url": _toggle_url(request, key), "kind": key})
+
+    has_filters = bool(applied_filters)
+    clear_filters_url = f"?from={meta['origin'].name}&to={meta['destination'].name}&date={meta['travel_date'].isoformat()}"
+    if requested_params.get("start"):
+        clear_filters_url += f"&start={requested_params['start']}"
+    if requested_params.get("end"):
+        clear_filters_url += f"&end={requested_params['end']}"
+    if requested_params.get("ticket_type"):
+        clear_filters_url += f"&ticket_type={requested_params['ticket_type']}"
+
+    # 空結果時的替代日期（同路線、從查詢日往後找 3 天）
+    alternative_dates = []
+    if total_count == 0:
+        for alt in upcoming_trip_dates(meta["origin"], meta["destination"], meta["travel_date"]):
+            if alt != meta["travel_date"]:
+                alternative_dates.append(
+                    {
+                        "date": alt,
+                        "url": f"?from={meta['origin'].name}&to={meta['destination'].name}&date={alt.isoformat()}"
+                        + (f"&ticket_type={requested_params['ticket_type']}" if requested_params.get("ticket_type") else ""),
+                    }
+                )
+    # 「直接訂第一班」只能是真正可訂的班次，不能帶到已額滿的建議班次
+    first_bookable = next((trip for trip in qs if trip.is_bookable), None)
     context = {
         **meta,
         "trips": page_obj.object_list,
         "page_obj": page_obj,
         "paginator": paginator,
         "total_count": total_count,
+        "base_count": base_count,
         "train_types": train_types,
         "filter_links": filter_links,
         "type_links": type_links,
+        "facet_counts": {"discount": facet_discount, "available": facet_available, "pet": facet_pet},
+        "applied_filters": applied_filters,
+        "has_filters": has_filters,
+        "clear_filters_url": clear_filters_url,
+        "first_bookable": first_bookable,
+        "alternative_dates": alternative_dates,
         "sort_price_url": _set_param_url(request, "sort", "price"),
         "sort_time_url": _set_param_url(request, "sort", "departure"),
         "page_title": "班次查詢結果",
+        "date_auto_applied": auto_date_applied,
         "querystring": request.GET.urlencode(),
         "page_query": page_params.urlencode(),
         "selected_ticket_type": request.GET.get("ticket_type", ""),
@@ -198,30 +355,71 @@ def compare(request):
         messages.warning(request, "找不到足夠的班次可以比較。")
         return redirect("railway:results")
 
+    # 使用者回饋（第 3 組）：建議選擇的班次其實已售完 → 只推薦真的可訂的班次
+    recommended_trip = next((trip for trip in trips if trip.is_recommended and trip.is_bookable), None)
+    if recommended_trip is None:
+        recommended_trip = next((trip for trip in trips if trip.is_bookable), None)
+    recommended_is_fallback = bool(recommended_trip) and not recommended_trip.is_recommended
+    unavailable = [trip for trip in trips if not trip.is_bookable]
+
     context = {
         "trips": trips,
         "page_title": "比較車次",
         "first_trip": trips[0],
-        "recommended_trip": next((trip for trip in trips if trip.is_recommended), trips[0]),
+        "recommended_trip": recommended_trip,
+        "recommended_is_fallback": recommended_is_fallback,
+        "unavailable": unavailable,
+        "all_sold_out": recommended_trip is None,
     }
     return render(request, "railway/compare.html", context)
 
 
 def fares(request):
-    rules = FareRule.objects.filter(is_active=True).select_related("origin", "destination", "train_type")
-    origin_name = request.GET.get("from")
-    destination_name = request.GET.get("to")
+    base_rules = FareRule.objects.filter(is_active=True).select_related("origin", "destination", "train_type")
+    origin_name = (request.GET.get("from") or "").strip()
+    destination_name = (request.GET.get("to") or "").strip()
+    station_list = list(Station.objects.filter(is_active=True))
+    # 只列出真的有票價規則的車站，避免選到「基隆→屏東」這種查無資料的組合
+    rule_stations = Station.objects.filter(
+        is_active=True, fare_rules_from__is_active=True
+    ).distinct().order_by("sort_order", "code")
+    dest_station_ids = set(base_rules.values_list("destination_id", flat=True))
+    origin_station_ids = set(base_rules.values_list("origin_id", flat=True))
+    eligible_origins = [item for item in station_list if item.pk in origin_station_ids]
+    eligible_destinations = [item for item in station_list if item.pk in dest_station_ids]
+    if origin_name:
+        eligible_destinations = [
+            item
+            for item in eligible_destinations
+            if base_rules.filter(origin__name=origin_name, destination=item).exists()
+        ]
+    if destination_name:
+        eligible_origins = [
+            item
+            for item in eligible_origins
+            if base_rules.filter(origin=item, destination__name=destination_name).exists()
+        ]
+
+    rules = base_rules
     if origin_name:
         rules = rules.filter(origin__name=origin_name)
     if destination_name:
         rules = rules.filter(destination__name=destination_name)
+    rules = list(rules)
+    has_filter = bool(origin_name or destination_name)
+    routes = sorted({(rule.origin.name, rule.destination.name) for rule in base_rules})
 
     context = {
         "rules": rules,
+        "rule_count": len(rules),
+        "has_filter": has_filter,
         "ticket_types": available_ticket_types(),
-        "stations": Station.objects.filter(is_active=True),
-        "selected_from": origin_name or "",
-        "selected_to": destination_name or "",
+        "stations": station_list,
+        "eligible_origins": eligible_origins,
+        "eligible_destinations": eligible_destinations,
+        "route_pairs": routes,
+        "selected_from": origin_name,
+        "selected_to": destination_name,
         "page_title": "票價與優惠",
     }
     return render(request, "railway/fares.html", context)

@@ -69,6 +69,8 @@ def global_context(request):
     return {
         "service_status": service_status,
         "font_scale": font_scale,
+        # 大字模式（?mode=large 或會員偏好）給 body 加 class，讓版面跟著加寬而不是跑版
+        "body_class": "fs-large" if font_scale == "lg" else "",
         "current_year": timezone.localdate().year,
         "nav_name": url_name,
         "page_id": page_id,

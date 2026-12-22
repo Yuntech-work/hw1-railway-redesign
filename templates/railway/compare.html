@@ -15,7 +15,7 @@
             <tr>
               <th scope="col">比較項目</th>
               {% for trip in trips %}
-                <th scope="col">{{ trip.train.train_type.name }} {{ trip.train.number }}{% if trip.is_recommended %}（建議）{% endif %}</th>
+                <th scope="col">{{ trip.train.train_type.name }} {{ trip.train.number }}{% if trip.is_recommended and trip.is_bookable %}（建議）{% endif %}{% if not trip.is_bookable %}（已售完）{% endif %}</th>
               {% endfor %}
             </tr>
           </thead>
@@ -78,10 +78,18 @@
     </div>
   </div>
 
-  {% if trips %}
+  {% if recommended_trip %}
     <div class="alert alert--ok">
-      <div class="alert__title">✓ 建議選擇 {{ recommended_trip.train.train_type.name }} {{ recommended_trip.train.number }}（{{ recommended_trip.departure_time|time:"H:i" }}）</div>
-      <div class="alert__body">出發時間與剩餘席位綜合評估後，這班最適合你的查詢條件。若需要無障礙座位或鄰近洗手間，請在乘車人資料備註。</div>
+      <div class="alert__title">✓ 建議選擇 {{ recommended_trip.train.train_type.name }} {{ recommended_trip.train.number }}（{{ recommended_trip.departure_time|time:"H:i" }}，仍有座位）</div>
+      <div class="alert__body">
+        {% if recommended_is_fallback %}原標記的建議班次已售完，已改推薦比較中第一個仍有座位的班次。{% else %}出發時間與剩餘席位綜合評估後，這班最適合你的查詢條件。{% endif %}
+        {% if unavailable %}（另有 {{ unavailable|length }} 班已售完，不列入建議。）{% endif %}若需要無障礙座位或鄰近洗手間，請在乘車人資料備註。
+      </div>
+    </div>
+  {% else %}
+    <div class="alert alert--warn">
+      <div class="alert__title">⚠ 這次比較的班次都已售完</div>
+      <div class="alert__body">目前無法從這幾班訂票，請返回查詢結果換其他時段或日期。</div>
     </div>
   {% endif %}
 

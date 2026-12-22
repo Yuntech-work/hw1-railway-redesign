@@ -3,6 +3,13 @@
 
 {% block content %}
 <div class="main">
+  <div class="mode-switch" role="group" aria-label="檢視模式">
+    <span class="mode-switch__label">檢視模式</span>
+    <a class="mode-switch__item" href="{% url 'railway:home' %}" {% if mode != 'large' and mode != 'novice' %}aria-current="true"{% endif %}>預設</a>
+    <a class="mode-switch__item" href="{% url 'railway:home' %}?mode=large" {% if mode == 'large' %}aria-current="true"{% endif %}>大字模式</a>
+    <a class="mode-switch__item" href="{% url 'railway:home' %}?mode=novice" {% if mode == 'novice' %}aria-current="true"{% endif %}>新手導引</a>
+    <span class="mode-switch__hint">大字模式會放大全站文字；新手導引會在首頁多顯示訂票 4 個步驟。</span>
+  </div>
   {% if announcements %}
     {% for item in announcements %}
       <div class="alert alert--{{ item.kind }}">
@@ -13,7 +20,7 @@
   {% else %}
     <div class="alert alert--info">
       <div class="alert__title">今天是 {{ today|date:"Y 年 n 月 j 日（D）" }}</div>
-      <div class="alert__body">臺北 ⇄ 臺中 今日尚有多班次，歡迎查詢。系統將於 11/14 進行維護。</div>
+      <div class="alert__body">查詢 15 天內的班次、票價與剩餘座位，完成線上訂票。</div>
     </div>
   {% endif %}
 
@@ -88,22 +95,32 @@
         <div class="grid grid--2" style="gap:var(--sp-4)">
           <div class="field" style="margin:0">
             <label class="field__label" for="q-from">出發站 <span class="field__req">必填</span></label>
-            <input class="input" id="q-from" name="from" value="臺北" list="stations-home" data-station-autocomplete autocomplete="off" required>
-            <div class="field__hint">可直接輸入站名，例如「臺北」</div>
+            <select class="select" id="q-from" name="from" required>
+              {% for group in station_groups %}
+                <optgroup label="{{ group.city }}">
+                  {% for station in group.stations %}<option value="{{ station.name }}" {% if station.name == default_from_name %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+            <div class="field__hint">依縣市分組，點選即可選擇</div>
           </div>
           <div class="field" style="margin:0">
             <label class="field__label" for="q-to">抵達站 <span class="field__req">必填</span></label>
-            <input class="input" id="q-to" name="to" value="臺中" list="stations-home" data-station-autocomplete autocomplete="off" required>
-            <div class="field__hint">可直接輸入站名，例如「臺中」</div>
+            <select class="select" id="q-to" name="to" required>
+              {% for group in station_groups %}
+                <optgroup label="{{ group.city }}">
+                  {% for station in group.stations %}<option value="{{ station.name }}" {% if station.name == default_to_name %}selected{% endif %}>{{ station.name }}（{{ station.city }}）</option>{% endfor %}
+                </optgroup>
+              {% endfor %}
+            </select>
+            <div class="field__hint">依縣市分組，點選即可選擇</div>
           </div>
         </div>
-        <datalist id="stations-home">
-          {% for station in stations %}<option value="{{ station.name }}">{{ station.city }}</option>{% endfor %}
-        </datalist>
         <div class="grid grid--3" style="gap:var(--sp-4);margin-top:var(--sp-4)">
           <div class="field" style="margin:0">
             <label class="field__label" for="q-date">出發日期</label>
-            <input class="input" id="q-date" name="date" type="date" value="{{ today|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}">
+            <input class="input" id="q-date" name="date" type="date" value="{{ default_date|date:'Y-m-d' }}" min="{{ today|date:'Y-m-d' }}" max="{{ max_date|date:'Y-m-d' }}">
+            <div class="field__hint">已預設為最近有班次的日期</div>
           </div>
           <div class="field" style="margin:0">
             <label class="field__label" for="q-ticket">票種需求</label>
@@ -137,8 +154,5 @@
     </div></div>
   </div>
 
-  <div class="helper mt-5">
-    <span class="text-small">檢視模式：<a href="{% url 'railway:home' %}">預設</a> ／ <a href="{% url 'railway:home' %}?mode=large">大字</a> ／ <a href="{% url 'railway:home' %}?mode=novice">新手導引</a></span>
-  </div>
 </div>
 {% endblock %}

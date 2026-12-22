@@ -172,6 +172,10 @@ class ViewTests(RailwayFixture):
         for url in ["/", "/search/", "/search/results/", "/fares/", "/status/", "/accounts/login/", "/accounts/signup/"]:
             with self.subTest(url=url):
                 self.assertEqual(client.get(url).status_code, 200)
+        # 空白的 /search/results/ 沒有帶日期時，要自動選最近有班次的一天（不能是 302 或 0 班）
+        response = Client().get("/search/results/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "共 1 班")
 
     def test_booking_requires_login(self):
         response = Client().get(f"/booking/{self.trip.pk}/carriage/")
@@ -257,3 +261,109 @@ class BookingFlowTests(RailwayFixture):
         self.assertEqual(booking.status, "cancelled")
         self.trip.refresh_from_db()
         self.assertEqual(self.trip.available_seats, 10)
+
+class FinalProjectImprovementTests(RailwayFixture):
+    """期末專題：依使用者回饋與行為紀錄修正的介面行為（第 13 組）。"""
+
+    def setUp(self):
+        # 每個測試從乾淨的班次表開始，避免共用 RailwayFixture 的預設班次干擾日期／推薦判斷
+        Trip.objects.all().delete()
+
+    def _make_trip(self, travel_date, departure, *, status="scheduled", available=10, is_recommended=False, fare=500, train_number=None):
+        # 測試資料會在同一日期建多班，車次編號必須遞增避免撞 uniq_trip_schedule
+        numbers = ["300", "1401", "101", "1013", "3000", "1017", "111", "203", "501"]
+        existing = Trip.objects.filter(
+            travel_date=travel_date, origin=self.taipei, destination=self.taichung
+        ).count()
+        number = train_number or numbers[min(existing, len(numbers) - 1)]
+        train_obj, _ = Train.objects.get_or_create(
+            number=number,
+            defaults={"train_type": self.train_type, "via": "板橋・臺中", "duration_min": 134},
+        )
+        trip = Trip.objects.create(
+            train=train_obj,
+            travel_date=travel_date,
+            origin=self.taipei,
+            destination=self.taichung,
+            departure_time=departure,
+            arrival_time=time((departure.hour + 2) % 24, departure.minute),
+            duration_min=134,
+            full_fare=fare,
+            discount_fare=fare // 2,
+            has_discount=True,
+            is_recommended=is_recommended,
+            total_seats=10,
+            available_seats=available,
+            status=status,
+        )
+        TripCarriage.objects.create(
+            trip=trip, carriage_type=self.carriage_type, fare=fare, total_seats=10, available_seats=available
+        )
+        return trip
+
+    def test_next_trip_date_skips_days_without_trips(self):
+        from .services import next_trip_date
+
+        target = self.tomorrow + timedelta(days=1)
+        self._make_trip(target, time(8, 0))
+        self.assertEqual(next_trip_date(self.taipei, self.taichung, self.tomorrow), target)
+
+    def test_search_form_defaults_to_nearest_date_with_trips(self):
+        target = self.tomorrow + timedelta(days=1)
+        self._make_trip(target, time(8, 0))
+        response = Client().get("/search/?from=臺北&to=臺中")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, f'value="{target.isoformat()}"')
+        self.assertContains(response, "optgroup")
+
+    def test_results_without_date_uses_nearest_available_date(self):
+        self._make_trip(self.tomorrow, time(8, 0))
+        response = Client().get("/search/results/?from=臺北&to=臺中")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "共 1 班")
+
+    def test_results_first_bookable_skips_sold_out_trip(self):
+        sold = self._make_trip(self.tomorrow, time(7, 0), status="full", available=0, is_recommended=True)
+        ok = self._make_trip(self.tomorrow, time(8, 0), available=5)
+        response = Client().get(f"/search/results/?from=臺北&to=臺中&date={self.tomorrow.isoformat()}")
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, "直接訂第一班（07:00）")
+        self.assertContains(response, "直接訂第一班（08:00）")
+        self.assertContains(response, f"/booking/{ok.pk}/carriage/")
+
+    def test_results_facets_and_empty_state_explain_filters(self):
+        self._make_trip(self.tomorrow, time(8, 0))
+        response = Client().get(f"/search/results/?from=臺北&to=臺中&date={self.tomorrow.isoformat()}&type=CHU")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "已套用條件")
+        self.assertContains(response, "自強號")
+        self.assertContains(response, "這一天有 1 班，但都被目前的篩選條件排除了")
+        self.assertContains(response, "清除篩選（看全部 1 班）")
+
+    def test_compare_never_recommends_sold_out_trip(self):
+        sold = self._make_trip(self.tomorrow, time(7, 0), status="full", available=0, is_recommended=True)
+        ok = self._make_trip(self.tomorrow, time(9, 0), available=8)
+        response = Client().get(f"/compare/?ids={sold.pk},{ok.pk}")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "已改推薦比較中第一個仍有座位的班次")
+        self.assertContains(response, "仍有座位")
+        self.assertNotContains(response, "建議選擇 自強號 300（07:00，仍有座位）")
+
+    def test_fares_only_offers_stations_with_rules(self):
+        from .models import FareRule
+
+        FareRule.objects.create(
+            origin=self.taipei, destination=self.taichung, train_type=self.train_type, full_fare=500
+        )
+        response = Client().get("/fares/")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'value="臺北"')
+        self.assertContains(response, "目前有票價資料的路線")
+
+    def test_home_mode_switch_and_body_class(self):
+        response = Client().get("/?mode=large")
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'class="mode-switch"')
+        self.assertContains(response, 'class="fs-large"')
+        self.assertContains(response, "大字模式")
+        self.assertContains(response, "新手導引")

@@ -435,8 +435,16 @@
   }
 
   /* -------------------------------------------------------- 頁面結果筆數（best-effort） */
+  // 修正：原本只數畫面上的卡片（每頁 6 班）就當成 result_count，結果總是 0/6；
+  // 改為優先讀頁面上的「符合條件的車次（N）」標題與摘要列的「共 N 班」，讀不到才退回數卡片。
   function resultCount() {
     try {
+      var nodes = document.querySelectorAll('h2, .summary__when');
+      for (var i = 0; i < nodes.length; i += 1) {
+        var text = String(nodes[i].textContent || '');
+        var m = text.match(/符合條件的車次[（(]\s*(\d+)/) || text.match(/共\s*(\d+)\s*班/);
+        if (m) return parseInt(m[1], 10);
+      }
       return document.querySelectorAll('.train, .trip, .result').length;
     } catch (e) { return 0; }
   }

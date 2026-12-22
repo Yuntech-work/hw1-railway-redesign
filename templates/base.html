@@ -22,7 +22,7 @@
   <link rel="stylesheet" href="{% static 'css/feedback.css' %}">
   {% block extra_head %}{% endblock %}
 </head>
-<body data-fontscale="{{ font_scale }}" data-page-id="{{ page_id }}" data-track-enabled="{{ track_enabled|yesno:'1,0' }}">
+<body data-fontscale="{{ font_scale }}" data-page-id="{{ page_id }}" data-track-enabled="{{ track_enabled|yesno:'1,0' }}"{% if body_class %} class="{{ body_class }}"{% endif %}>
   <a class="skip" href="#main">跳至主要內容</a>
   <div class="app">
     <header class="appbar">
