@@ -133,9 +133,9 @@ def slide_cover(prs, stats):
     R.add_text(slide, 1.0, 4.40, 11.2, 0.42, "最終網站：" + SITE_URL, size=13, color=WHITE)
     R.add_text(slide, 1.0, 4.90, 11.2, 0.42, "報告日期：2026/12/28（一）", size=13, color=WHITE)
     R.add_text(slide, 1.0, 6.4, 11.2, 0.36,
-               "本簡報的所有 Before 截圖皆來自改版前的線上網站；After 截圖於修正後同一頁面、同一操作路徑擷取。",
+               "本簡報的 Before 截圖來自改版前的線上網站；After 截圖於修正後同一頁面、同一操作路徑擷取（本機版本、同一 production 資料庫）。",
                size=10, color=R.LIGHT2)
-    add_notes(slide, "開場：第 13 組延續期中與作業二的臺鐵乘車資訊服務重新設計，這次不是重做網站，而是依第 3、4、11、15、19 組等來訪同學的回饋與作業二的事件紀錄，修正七項具體介面問題。",
+    add_notes(slide, "開場：第 13 組延續期中與作業二的臺鐵乘車資訊服務重新設計，這次不是重做網站，而是依 16 筆同學回饋與作業二的事件紀錄，修正七項具體介面問題。",
               "最終網站與所有 Before/After 截圖。", "先講我們怎麼從回饋與數據定位問題。")
 
 
@@ -274,8 +274,8 @@ def build_deck(stats):
               "最終網站 https://railway-redesign.onrender.com/；Demo 頁的 ?track=0 已寫在網址上。", "Demo 完看驗證方式與結果。")
 
     # P10 驗證方式
-    slide = slide_base(prs, 10, "09｜部署與驗證", "部署與驗證：測試、冒煙測試、線上頁面與資料庫",
-                       "網站修正已推上 GitHub 並部署到原本的 Render 網址；主要功能與資料紀錄都重新驗證。")
+    slide = slide_base(prs, 10, "09｜部署與驗證", "部署與驗證：測試、冒煙測試、頁面與資料庫",
+                       "程式已推上 GitHub main；Render 自動部署尚未接通，需在 Dashboard 按 Manual Deploy → Deploy latest commit。")
     R.add_table(slide, MX, 1.55, BODY_W, 3.55,
                 ["驗證項目", "方式", "結果"],
                 [
@@ -283,16 +283,16 @@ def build_deck(stats):
                     ["環境與靜態檔", "manage.py check ＋ collectstatic（DEBUG=0 manifest）", "exit 0，135 static files"],
                     ["端到端冒煙測試", "scripts/smoke_test.py：登入、查詢、訂票、QR、Admin、Neon", "SMOKE TEST OK（訂單 T20261223-4852 寫入 Neon）"],
                     ["資料庫遷移", "0003_drop_orphan_sync_columns：清掉測試殘留的 source／synced_at 欄位", "已套用 production；seed_demo 可新增站與班次"],
-                    ["線上頁面", "開 /、/search/、/search/results/、/compare/、/fares/、/analytics/", "皆 200；查詢表單有 optgroup；首頁有檢視模式列"],
+                    ["頁面預檢（DEBUG=0 manifest）", "scripts/prod_render_check.py：11 路由（/、/search/、/search/results/、/compare/、/fares/、/analytics/…）", "11 / 11 PASS；查詢表單有 optgroup、首頁有檢視模式列"],
                     ["手機版", "390×844 模擬：/search/ 與 /search/results/", "scrollWidth=390，無橫向捲動"],
                 ],
                 [1.75, 6.7, 3.78], font_size=8.5, header_size=9, compact=False)
     R.add_text(slide, MX, 5.35, BODY_W, 1.3,
-               "**部署**：commit 7288289 → GitHub main；Render 自動建置時執行 migrate、collectstatic 與 seed_demo，替所有既有日期補上 15 天滾動班次（12/22–1/5）與斗六站。\n"
-               "**已知提醒**：Render 免費方案會休眠，第一次開頁需要等待喚醒；Demo 前先預熱。",
+               "**部署**：commit 7288289 已 push 到 GitHub main，但 Render 的自動部署目前未接通（沒有 deploy hook）；需由組員在 Dashboard 按 Manual Deploy → Deploy latest commit。按下後 buildCommand 會執行 migrate、collectstatic 與 seed_demo（補 12/22–1/5 滾動班次與斗六站）。\n"
+               "**已知提醒**：Render 免費方案會休眠，第一次開頁需要等待喚醒；部署後先用 /healthz/ 與 /search/ 的車站下拉確認新版本上線，再進行 Demo。",
                size=9.6, color=INK, line_spacing=1.18)
-    add_notes(slide, "強調不是只有本機通過：正式 Neon 已遷移、網站已部署、線上頁面與資料庫都驗過。",
-              "68 筆改動＋98 測試、smoke_test.py、Render commit 7288289。", "最後兩頁是成果摘要與限制。")
+    add_notes(slide, "強調正式 Neon 已遷移（0003）、本機以 DEBUG=0 manifest storage 預檢 11 路由 PASS，冒煙測試也通過；網站部署需由組員在 Render 按 Manual Deploy。",
+              "98 測試、smoke_test.py、DEBUG=0 預檢 PASS、Neon migration 0003。", "最後兩頁是成果摘要與限制。")
 
     # P11 成果與使用者回饋對應
     slide = slide_base(prs, 11, "10｜成果摘要", "七項修正對應的回饋與驗證結果",
@@ -326,6 +326,7 @@ def build_deck(stats):
         ("下一步 2", "車站選擇改成二級選擇（先縣市再站點）並支援鍵盤快選，對應回饋 #21 對原站「先選地區再選站點」的期待。"),
         ("下一步 3", "補更多真實路線與時刻資料來源（如 TDX），縮小示範資料與實際可查範圍的落差。"),
         ("下一步 4", "折價券／多人不同票種一起訂購屬資料模型層變更，列為下一學期延伸，不納入本次修正範圍。"),
+        ("部署提醒", "Render 自動部署未接通，繳交前需手動按 Manual Deploy 並驗證線上版本。"),
     ], size=11.2, gap=12, line_spacing=1.16)
     add_notes(slide, "坦白講限制：示範資料不是真實時刻、付款是模擬、樣本少；後續方向也都明確對應到原始回饋。",
               "限制對應 README 與 docs/BACKEND.md §8；後續方向對應未納入本次範圍的回饋。", "謝謝，開放提問。")
