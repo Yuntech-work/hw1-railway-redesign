@@ -1,0 +1,25 @@
+{
+  "generated_at": "2026-12-22 19:35",
+  "source": "Neon production / 本機 Django ORM",
+  "kpi": {
+    "events_total": 1879,
+    "sessions_total": 55,
+    "range_start": "2026/12/03 14:21",
+    "range_end": "2026/12/07 20:42"
+  },
+  "feedback": {
+    "total": 16,
+    "likes": 16,
+    "dislikes": 0
+  },
+  "search_total": 58,
+  "search_zero": 58,
+  "search_zero_pct": 100.0,
+  "filter_total": 31,
+  "filter_zero": 14,
+  "filter_zero_pct": 45.2,
+  "invalid_total": 7,
+  "invalid_terms": 6,
+  "database": "neondb",
+  "postgres": "PostgreSQL 18.7 (70668ff2)"
+}
