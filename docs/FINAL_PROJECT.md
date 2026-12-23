@@ -11,8 +11,10 @@
 | 成果簡報 PDF | `output/final/介面設計_期末專題_網站介面優化與成果展示_第13組.pdf` |
 | 簡報產生器 | `build/report_final.py`（python-pptx，複用 `build/report_hw2.py` 版型） |
 | 統計來源 | `build/final_stats.json`（`scripts/final_stats.py` 從 Neon production 即時查詢） |
-| 改版前截圖 | `assets/final/before/`（改版前線上網站） |
-| 改版後截圖 | `assets/final/after-local/`（修正後本機、同一 production 資料庫） |
+| 改版前截圖 | `assets/final/before/`（改版前線上網站）；簡報用圖在 `assets/final/report-clean/before/` |
+| 改版後截圖 | `assets/final/after-local/`（修正後本機、同一 production 資料庫）；簡報用圖在 `assets/final/report-clean/after-local/` |
+
+> 註：原始截圖右上角帶有瀏覽器擴充功能（翻譯懸浮球），並非網站本身元件。簡報用圖 `assets/final/report-clean/` 已局部修掉該懸浮球，其餘內容與原圖一致；原圖保留在 `assets/final/before/`、`assets/final/after-local/`。修圖腳本：`build/retouch_final.py`。
 
 重新產生：
 

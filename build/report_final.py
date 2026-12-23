@@ -2,7 +2,8 @@
 # -*- coding: utf-8 -*-
 """期末專題成果簡報產生器（第 13 組「臺鐵乘車資訊服務重新設計」）。
 
-只讀 assets/final/before 與 assets/final/after-local 的真實截圖與 build/final_stats.json
+只讀 assets/final/report-clean（由 before 與 after-local 原圖局部修掉翻譯懸浮球的副本）
+與 build/final_stats.json
 （由 scripts/final_stats.py 從 Neon production 即時查詢），不捏造數字。
 
 執行（Windows，需 python-pptx 1.0.2 的 Python）：
@@ -32,8 +33,8 @@ FINAL_MEMBERS = "曾宥綸 B11317017、吳嘉恩 B11317032、陳柏宏 B11317040
 SITE_URL = "https://railway-redesign.onrender.com/"
 REPORT_DATE = "2026-12-28"
 ASSET_DIR = ROOT / "assets" / "final"
-BEFORE = ASSET_DIR / "before"
-AFTER = ASSET_DIR / "after-local"
+BEFORE = ASSET_DIR / "report-clean" / "before"
+AFTER = ASSET_DIR / "report-clean" / "after-local"
 
 SLIDE_W = R.SLIDE_W
 SLIDE_H = R.SLIDE_H
@@ -267,7 +268,7 @@ def build_deck(stats):
     R.add_bullets(slide, 8.52, 2.35, 4.1, 4.0, [
         "先在背景開好 /search/?track=0 與 /search/results/?track=0 兩個分頁。",
         "Demo 一律加 ?track=0，避免簡報操作寫進正式事件紀錄。",
-        "截圖在 assets/final/after-local/，簡報可離線展示。",
+        "截圖在 assets/final/report-clean/after-local/（已移除瀏覽器翻譯懸浮球；原圖保留在 assets/final/after-local/），簡報可離線展示。",
         "若網路不通，用本地 runserver 127.0.0.1:8000  Same DB（Neon production）。",
     ], size=9.0, gap=6, line_spacing=1.08)
     add_notes(slide, "上台前照這個順序走一次；每一頁都對應前面提到的修正，不是隨便逛網站。",
@@ -415,7 +416,7 @@ def build_deck(stats):
     R.add_text(slide, MX, 6.85, 12.2, 0.3, "左：手機結果頁（390×844）／中：手機查詢表單（390×844）／右：平板結果頁（820×1100，實際視口 745）",
                size=8.2, color=MUTED)
     add_notes(slide, "補充驗證手機與平板：facet chip 會自然換行、查詢表單的三欄在手機變單欄，沒有水平捲動。",
-              "assets/final/after-local/12-mobile-results.png、15-mobile-search.png、17-tablet-results.png；scrollWidth=390。", "報告結束。")
+              "assets/final/report-clean/after-local/12-mobile-results.png、15-mobile-search.png、17-tablet-results.png；scrollWidth=390。", "報告結束。")
 
     return prs
 
