@@ -1,0 +1,1069 @@
+<!doctype html>
+<html lang="zh-Hant" data-od-deck-protocol="1">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>臺鐵乘車資訊服務重新設計｜期末專題成果分享（第 13 組）</title>
+  <style>
+    /* ===========================================================
+       Deck framework — DO NOT EDIT the rules in this <style> block.
+       Edit only inside the second <style> block below (per-deck
+       styles) and inside <section class="slide"> bodies.
+
+       Contract this framework provides:
+         - 1920×1080 fixed canvas, scaled to fit the viewport
+         - Only .slide.active is visible at a time
+         - Programmatic prev/next + counter elements kept outside the scaled
+           stage but hidden by default so the host can render the UI chrome
+         - OD Deck Protocol v1 absolute navigation + slide-state events
+         - Keyboard (← → space PgUp PgDn Home End R), half-slide click, and stored
+           position survive iframe focus quirks
+         - "Save as PDF" produces a multi-page vertical PDF, one slide
+           per page, by toggling every slide visible under @media print
+       =========================================================== */
+    :root {
+      /* SLOT: theme tokens — the only top-level CSS the agent edits.
+         Add or override --bg / --fg / --accent / etc. here. */
+      --bg: #F3F6FA;
+      --fg: #16202B;
+      --muted: #43505F;
+      --accent: #C43E06;
+      --surface: #FFFFFF;
+      --shell: #08131F;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--shell);
+      color: var(--fg);
+      font: 18px/1.5 -apple-system, system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .deck-shell {
+      position: fixed;
+      inset: 0;
+      overflow: hidden;
+    }
+    .deck-stage {
+      width: 1920px;
+      height: 1080px;
+      background: var(--bg);
+      position: relative;
+      transform-origin: top left;
+      box-shadow: 0 30px 80px rgba(0, 0, 0, 0.35);
+    }
+    .slide {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    /* Visibility toggle hardened with :not(.active) + !important so cascade
+       order can't break it. The previous `.slide { display:none }` rule
+       lost the cascade whenever a per-slide variant class (e.g.
+       `.s-cold { display:grid }`) was declared after it on the same
+       element — every slide silently became visible at once. The
+       `!important` is a belt-and-suspenders against agent code that adds
+       `!important` on variant classes too. */
+    .slide:not(.active) { display: none !important; }
+    /* The active default uses :where() so it has zero specificity. Per-slide
+       variant classes like `.s-cold { display:grid }` or
+       `.s-magazine { display:block }` can override the default flex layout
+       just by declaring `display` — no need for the variant to be more
+       specific. The hide rule above still wins for inactive slides. */
+    :where(.slide.active) { display: flex; flex-direction: column; }
+
+    /* Programmatic chrome — counter + prev/next live outside the scaled
+       stage so the host bridge can read/update them, but they stay hidden
+       in preview, presentation, fullscreen, and new-tab modes. */
+    .deck-counter {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: none;
+      align-items: center;
+      gap: 4px;
+      background: rgba(10, 14, 26, 0.92);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      padding: 6px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      color: #fff;
+      font: 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.18em;
+      z-index: 1000;
+    }
+    .deck-counter button {
+      width: 36px; height: 36px;
+      background: transparent;
+      color: #fff;
+      border: 0;
+      border-radius: 50%;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s;
+    }
+    .deck-counter button:hover { background: rgba(255, 255, 255, 0.12); }
+    .deck-counter button[disabled] { opacity: 0.3; cursor: default; }
+    .deck-counter .deck-count {
+      padding: 0 14px;
+      letter-spacing: 0.22em;
+    }
+    .deck-counter .deck-count .total { color: rgba(255, 255, 255, 0.5); }
+    .deck-hint {
+      position: fixed;
+      bottom: 26px;
+      right: 28px;
+      color: rgba(255, 255, 255, 0.4);
+      font: 11px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      z-index: 999;
+      pointer-events: none;
+      display: none;
+    }
+
+    /* Print / PDF stitching — every slide stacks top-to-bottom, one per
+       page. The viewer's "Share → PDF" relies on this; do not remove. */
+    @media print {
+      @page { size: 1920px 1080px; margin: 0; }
+      html, body {
+        width: 1920px !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: #fff !important;
+      }
+      .deck-shell {
+        position: static !important;
+        display: block !important;
+        inset: auto !important;
+      }
+      .deck-stage {
+        width: 1920px !important;
+        height: auto !important;
+        transform: none !important;
+        box-shadow: none !important;
+        position: static !important;
+      }
+      .slide {
+        display: flex !important;
+        position: relative !important;
+        inset: auto !important;
+        width: 1920px !important;
+        height: 1080px !important;
+        page-break-after: always;
+        break-after: page;
+      }
+      .slide:last-child { page-break-after: auto; break-after: auto; }
+      .deck-counter, .deck-hint { display: none !important; }
+    }
+  </style>
+  <style>
+    /* SLOT: per-deck styles — typography, layout helpers, slide variants.
+       Add classes used by the slide content below, e.g. .title, .big-stat,
+       .grid-3. Do not redefine .deck-shell / .deck-stage / .slide /
+       .deck-counter / .deck-hint or anything inside @media print. */
+
+    :root {
+      --ink: #16202B;
+      --blue: #0B4F8F;
+      --blue-dark: #073763;
+      --blue-soft: #E6EFF8;
+      --blue-wash: #F5F8FC;
+      --orange: #C43E06;
+      --orange-dark: #9A3105;
+      --orange-soft: #FDEDE6;
+      --line: #CBD5E1;
+      --line-soft: #E2E9F1;
+      --text-2: #43505F;
+      --text-3: #5E6B7A;
+      --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, "Cascadia Mono", monospace;
+      --sans: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", "Heiti TC", sans-serif;
+    }
+
+    .deck-stage { font-family: var(--sans); color: var(--ink); }
+    .slide { font-family: var(--sans); }
+
+    /* ---------- shared page chrome ---------- */
+    .pad { padding: 52px 96px 34px; display: flex; flex-direction: column; }
+    .head { margin-bottom: 24px; }
+    .kicker { display: flex; align-items: center; gap: 12px; font-size: 22px; line-height: 1.3; font-weight: 700; color: var(--blue); letter-spacing: .04em; }
+    .kicker::before { content: ""; width: 14px; height: 14px; background: var(--orange); flex: none; }
+    .s-title { margin-top: 12px; font-size: 52px; line-height: 1.18; font-weight: 800; letter-spacing: -.005em; color: var(--ink); }
+    .s-title .en { font-weight: 800; }
+    .lead { margin-top: 10px; font-size: 25px; line-height: 1.5; color: #33404E; max-width: 1660px; }
+    .foot { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; font-size: 17px; color: var(--text-3); letter-spacing: .01em; }
+    .foot .pg { font-family: var(--mono); font-weight: 600; color: var(--blue); letter-spacing: .06em; }
+    .foot .pg i { font-style: normal; color: var(--text-3); font-weight: 400; }
+
+    /* ---------- tables ---------- */
+    .tw { border: 1px solid var(--line); border-radius: 10px; overflow: hidden; background: var(--surface); }
+    .tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
+    .tbl th { background: var(--blue); color: #fff; font-size: 19px; line-height: 1.4; font-weight: 700; text-align: left; padding: 12px 18px; letter-spacing: .03em; }
+    .tbl td { font-size: 20px; line-height: 1.5; padding: 11px 18px; vertical-align: top; border-top: 1px solid var(--line-soft); color: var(--ink); overflow-wrap: anywhere; }
+    .tbl tbody tr:nth-child(even) td { background: var(--blue-wash); }
+    .tbl td.n { font-family: var(--mono); font-weight: 700; color: var(--blue); text-align: center; }
+    .tbl td.ctr { text-align: center; }
+    .tbl td.strong { font-weight: 700; }
+    .tbl td.lab { font-weight: 700; color: var(--blue-dark); }
+    .tbl.sm td { font-size: 19px; padding: 10px 16px; }
+    .tbl.sm th { padding: 11px 16px; }
+    .code { font-family: var(--mono); font-size: 17px; color: var(--blue-dark); letter-spacing: -.01em; overflow-wrap: anywhere; }
+
+    /* ---------- callouts ---------- */
+    .strip { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 14px; }
+    .note { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 12px 20px; font-size: 18.5px; line-height: 1.55; color: var(--text-2); }
+    .note b { color: var(--blue-dark); font-weight: 700; }
+    .note.solo { margin-top: 14px; font-size: 19px; }
+
+    /* ---------- cover ---------- */
+    .cover { background: var(--blue-dark); color: #fff; padding: 60px 96px 46px; display: flex; flex-direction: column; }
+    .c-top { display: flex; align-items: center; justify-content: space-between; }
+    .c-kicker { display: flex; align-items: center; gap: 14px; font-size: 24px; font-weight: 600; letter-spacing: .06em; color: #CFE0F2; }
+    .c-kicker::before { content: ""; width: 16px; height: 16px; background: #F07B4A; }
+    .c-group { font-size: 20px; font-weight: 600; letter-spacing: .1em; color: #CFE0F2; border: 1.5px solid rgba(207, 224, 242, .45); padding: 6px 18px; border-radius: 4px; }
+    .c-main { margin-top: 46px; }
+    .c-title { font-size: 124px; line-height: 1.1; font-weight: 800; letter-spacing: .01em; color: #fff; }
+    .c-sub { margin-top: 22px; font-size: 38px; line-height: 1.4; font-weight: 400; color: #CFE0F2; }
+    .c-rule { margin-top: 30px; width: 132px; height: 8px; background: #F07B4A; }
+    .c-meta { margin-top: 34px; display: grid; grid-template-columns: 2.6fr 1.4fr .9fr; gap: 40px; }
+    .c-meta span { display: block; font-size: 17px; font-weight: 600; letter-spacing: .12em; color: #8FB3D6; margin-bottom: 6px; }
+    .c-meta p { font-size: 22px; line-height: 1.5; color: #fff; font-weight: 500; }
+    .c-meta p.mono { font-family: var(--mono); font-size: 20px; font-weight: 500; letter-spacing: -.01em; }
+    .route { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-start; height: 56px; position: relative; }
+    .route::before { content: ""; position: absolute; left: 0; right: 0; top: 11px; height: 2px; background: repeating-linear-gradient(90deg, rgba(255,255,255,.42) 0 18px, transparent 18px 30px); }
+    .stop { position: relative; display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; color: #CFE0F2; }
+    .stop i { width: 24px; height: 24px; border-radius: 50%; background: var(--blue-dark); border: 5px solid #F07B4A; display: block; }
+    .stop b { font-family: var(--mono); font-size: 16px; font-weight: 600; color: #8FB3D6; letter-spacing: .08em; }
+    .c-foot { margin-top: 18px; font-size: 16.5px; line-height: 1.55; color: #8FB3D6; max-width: 1580px; }
+
+    /* ---------- before / after panels ---------- */
+    .fix { display: grid; grid-template-columns: 1fr 1fr; gap: 36px; }
+    .panel { display: flex; flex-direction: column; min-width: 0; }
+    .pbar { display: flex; align-items: center; gap: 12px; height: 34px; margin-bottom: 10px; }
+    .tag { font-family: var(--mono); font-size: 16px; font-weight: 700; letter-spacing: .14em; padding: 6px 14px; border-radius: 4px; line-height: 1; }
+    .tag.before { background: #E2E8F0; color: #334155; border: 1px solid #CBD5E1; }
+    .tag.after { background: var(--orange); color: #fff; }
+    .pmeta { font-size: 18px; color: var(--text-3); }
+    .shot { height: 540px; display: flex; align-items: center; justify-content: center; background: #fff; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+    .shot.after { border: 2px solid var(--blue); box-shadow: 0 12px 32px rgba(11, 79, 143, .14); }
+    .shot img { height: 100%; width: auto; max-width: 100%; display: block; }
+    .fix.tight .shot { height: 480px; }
+    .cap { margin-top: 10px; font-size: 19px; line-height: 1.5; color: var(--text-2); }
+    .cap b { color: var(--ink); font-weight: 700; }
+
+    /* ---------- demo slide ---------- */
+    .demo-url { display: flex; align-items: center; gap: 18px; background: var(--blue); color: #fff; padding: 11px 22px; border-radius: 8px; font-size: 19px; }
+    .du-label { font-size: 16px; font-weight: 600; letter-spacing: .08em; background: rgba(255, 255, 255, .16); padding: 4px 10px; border-radius: 3px; flex: none; }
+    .du-url { font-family: var(--mono); font-size: 20px; font-weight: 700; letter-spacing: -.01em; }
+    .du-note { margin-left: auto; color: #D7E6F5; font-size: 17.5px; text-align: right; }
+    .steps { display: grid; grid-template-columns: 1fr 1fr; gap: 0 36px; margin-top: 6px; }
+    .step { display: flex; gap: 16px; padding: 11px 0; border-bottom: 1px solid var(--line-soft); }
+    .num { flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--blue-soft); color: var(--blue); font-family: var(--mono); font-size: 17px; font-weight: 700; display: grid; place-items: center; margin-top: 2px; }
+    .stx b { display: block; font-size: 22px; line-height: 1.35; font-weight: 700; color: var(--ink); }
+    .stx p { margin-top: 2px; font-size: 18.5px; line-height: 1.55; color: var(--text-2); }
+    .backup { margin-top: 12px; padding: 11px 20px 12px; border: 1px solid var(--line); background: var(--surface); border-radius: 8px; }
+    .bk-h { display: block; font-size: 18px; font-weight: 700; color: var(--blue-dark); margin-bottom: 4px; letter-spacing: .02em; }
+    .backup ul { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 2px 28px; }
+    .backup li { position: relative; padding-left: 18px; font-size: 17.5px; line-height: 1.55; color: var(--text-2); }
+    .backup li::before { content: ""; position: absolute; left: 0; top: 9px; width: 8px; height: 8px; background: var(--orange); }
+
+    /* ---------- limits slide ---------- */
+    .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 44px; }
+    .lim-h { display: block; font-size: 24px; line-height: 1.3; font-weight: 800; color: var(--blue-dark); letter-spacing: .02em; padding-bottom: 8px; border-bottom: 2px solid var(--blue); margin-bottom: 2px; }
+    .lim-h.alt { border-bottom-color: var(--orange); }
+    .lim-item { font-size: 20px; line-height: 1.6; color: var(--text-2); padding: 10px 0; border-bottom: 1px solid var(--line-soft); }
+    .lim-item b { color: var(--ink); font-weight: 700; }
+
+    /* ---------- device gallery ---------- */
+    .devices { display: flex; justify-content: center; align-items: flex-end; gap: 70px; margin-top: 22px; }
+    .device { display: flex; flex-direction: column; align-items: center; }
+    .device img { height: 580px; width: auto; display: block; border: 1px solid var(--line); border-radius: 6px; background: #fff; box-shadow: 0 12px 30px rgba(7, 55, 99, .12); }
+    .device span { margin-top: 14px; font-size: 19px; font-weight: 600; color: var(--blue-dark); }
+    .device span i { font-style: normal; font-family: var(--mono); font-size: 16px; font-weight: 400; color: var(--text-3); margin-left: 6px; }
+  </style>
+</head>
+<body>
+  <div class="deck-shell">
+    <div class="deck-stage" id="deck-stage">
+
+      <!-- ================= 01 封面 ================= -->
+      <section class="slide active cover" data-screen-label="01 封面">
+        <div class="c-top">
+          <span class="c-kicker">介面設計（三上）｜期末專題成果分享</span>
+          <span class="c-group">第 13 組</span>
+        </div>
+        <div class="c-main">
+          <h1 class="c-title">臺鐵乘車資訊服務<br>重新設計</h1>
+          <p class="c-sub">依使用者回饋與行為紀錄，修正真實介面問題</p>
+          <div class="c-rule"></div>
+          <div class="c-meta">
+            <div>
+              <span>組員</span>
+              <p>曾宥綸 B11317017、吳嘉恩 B11317032、陳柏宏 B11317040、王慈文 B11317042</p>
+            </div>
+            <div>
+              <span>最終網站</span>
+              <p class="mono">https://railway-redesign.onrender.com/</p>
+            </div>
+            <div>
+              <span>報告日期</span>
+              <p>2026/12/28（一）</p>
+            </div>
+          </div>
+        </div>
+        <div class="route" aria-hidden="true">
+          <span class="stop"><i></i><b>01</b>發現問題</span>
+          <span class="stop"><i></i><b>02</b>修正介面</span>
+          <span class="stop"><i></i><b>03</b>部署驗證</span>
+          <span class="stop"><i></i><b>04</b>成果與限制</span>
+        </div>
+        <p class="c-foot">本簡報的 Before 截圖來自改版前的線上網站；After 截圖於修正後同一頁面、同一操作路徑擷取（本機版本、同一 production 資料庫）。</p>
+      </section>
+
+      <!-- ================= 02 回饋與行為紀錄 ================= -->
+      <section class="slide pad" data-screen-label="02 回饋與行為紀錄">
+        <header class="head">
+          <div class="kicker">01｜回饋與行為紀錄</div>
+          <h2 class="s-title">問題從哪裡來：作業二紀錄 × 實測回饋</h2>
+          <p class="lead">行為紀錄找出重複出現的卡點，同學意見指出具體畫面；兩者交叉後只保留與本次修正直接相關的證據。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:18%"><col style="width:46%"><col style="width:36%"></colgroup>
+            <thead>
+              <tr><th scope="col">證據來源</th><th scope="col">觀察到什麼</th><th scope="col">指向的問題</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="lab">行為紀錄：search 事件</td>
+                <td>real 階段 58 筆 search，result_count 全部為 0（原型用 &lt;= 6 張卡片當筆數，頁面其實有 24 班）</td>
+                <td>事件資料不可用；查詢回饋與結果筆數顯示不一致</td>
+              </tr>
+              <tr>
+                <td class="lab">行為紀錄：results 的 filter_change</td>
+                <td>31 筆帶 result_count 的篩選操作，14 筆變成 0 班（45%）</td>
+                <td>篩選後變空卻沒說明原因，chip 無筆數、無已套用摘要</td>
+              </tr>
+              <tr>
+                <td class="lab">行為紀錄：form_invalid</td>
+                <td>7 筆中 6 筆是票種頁 terms 未勾選</td>
+                <td>只靠原本必填驗證，未能先提醒或帶回欄位狀態</td>
+              </tr>
+              <tr>
+                <td class="lab">實測回饋（#13，第 3 組）</td>
+                <td>「建議選擇的自強號 1017 其實已售完，直接訂第一班也會帶到額滿班次」</td>
+                <td>推薦與主要 CTA 沒排除已售完班次</td>
+              </tr>
+              <tr>
+                <td class="lab">實測回饋（#27、#25、#21）</td>
+                <td>「不知道為什麼查不到班次」「查當天的班次會查不到」「地區少了雲林站點」</td>
+                <td>示範班次只到今天、沒有雲林斗六站、預設日期錯誤</td>
+              </tr>
+              <tr>
+                <td class="lab">實測回饋（#14、#22、#23）</td>
+                <td>「大字模式上面有點跑版」「票價功能沒有完全做完」「大字／新手模式不明顯」</td>
+                <td>大字模式版面、票價空狀態、檢視模式入口</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="strip">
+          <p class="note"><b>數據口徑：</b>截至 2026/12/22 從 Neon production 查詢｜real 事件 1879 筆／55 個 session（2026/12/03 14:21～2026/12/07 20:42）｜回饋 16 筆（like 16／dislike 0）。</p>
+          <p class="note"><b>選擇標準：</b>① 同一問題至少有一筆實際回饋或可重複的事件模式 ② 能在既有網站內修正、不需另做新網站 ③ 修正後能留下同頁面的 Before／After 對照。</p>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">02 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 03 問題地圖 ================= -->
+      <section class="slide pad" data-screen-label="03 問題地圖">
+        <header class="head">
+          <div class="kicker">02｜問題地圖</div>
+          <h2 class="s-title">七項問題、七項已實作修正</h2>
+          <p class="lead">每一項都完成「找問題 → 改介面 → 部署 → 驗證」，不是只列想改善的地方。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:5%"><col style="width:25%"><col style="width:18%"><col style="width:30%"><col style="width:22%"></colgroup>
+            <thead>
+              <tr><th scope="col" style="text-align:center">#</th><th scope="col">問題（改版前）</th><th scope="col">依據</th><th scope="col">已實作修正</th><th scope="col">結果／驗證</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="n">1</td>
+                <td>查詢預設日期落在無班次日；當日查詢容易 0 班</td>
+                <td>回饋 #27／#25；search 事件 58/58 為 0</td>
+                <td>滾動式 15 天示範班次＋自動帶到最近有班次日</td>
+                <td>首頁與查詢表單預設日期正確、結果頁不再預設 0 班</td>
+              </tr>
+              <tr>
+                <td class="n">2</td>
+                <td>車站只能手打、缺雲林斗六站</td>
+                <td>回饋 #21、#14</td>
+                <td>新增斗六站與路線；站名改縣市分組下拉選單</td>
+                <td>17 站、8 條票價路線、斗六可查可訂</td>
+              </tr>
+              <tr>
+                <td class="n">3</td>
+                <td>篩選後 0 班卻無原因、無條件摘要</td>
+                <td>14/31 筆結果為 0（45.2%）</td>
+                <td>facet 筆數、已套用條件 chip、空狀態分類說明＋替代日期</td>
+                <td>結果為 0 時明說「被篩選排除」並給一鍵清除</td>
+              </tr>
+              <tr>
+                <td class="n">4</td>
+                <td>「第一班」可能帶到已售完班次；比較頁推薦已售完班次</td>
+                <td>回饋 #13；比較頁指派未過濾 is_bookable</td>
+                <td>第一班與比較建議都只從可訂班次挑；售完標示</td>
+                <td>比較頁不再推薦售完班次</td>
+              </tr>
+              <tr>
+                <td class="n">5</td>
+                <td>票價頁列出沒有規則的站組合，查完是空表</td>
+                <td>第 22 號回饋「票價功能沒有完全做完」</td>
+                <td>出發／抵達只列有規則且有相連路線的站，空狀態提供替代</td>
+                <td>選不到無資料組合；有路線 pill 與空狀態</td>
+              </tr>
+              <tr>
+                <td class="n">6</td>
+                <td>大字模式上方跑版；大字／新手入口不明顯</td>
+                <td>第 14、23 號回饋</td>
+                <td>fs-large 版面加寬、標頭可換行、檢視模式切換列</td>
+                <td>大字模式全站加寬不擠壓；首頁有檢視模式切換</td>
+              </tr>
+              <tr>
+                <td class="n">7</td>
+                <td>事件 result_count 只數當前頁卡片（&lt;=6）</td>
+                <td>real 58/58 筆 search 的 result_count=0</td>
+                <td>tracker 改讀頁面總筆數；修正日期與分頁/空狀態</td>
+                <td>之後的分析數字能反映真實結果數</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">03 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 04 修正一 ================= -->
+      <section class="slide pad" data-screen-label="04 修正一 查詢條件">
+        <header class="head">
+          <div class="kicker">03｜修正一：查詢條件</div>
+          <h2 class="s-title">Before／After：查詢表單與車站選擇</h2>
+          <p class="lead">同一個訂票查詢頁：改版前車站要手打、預設日期是今天（常查無班次）；改版後依縣市分組下拉，並預設最近有班次的日期。</p>
+        </header>
+        <div class="fix">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前</span></div>
+            <div class="shot"><img src="assets/report-clean/before/02-search-default.png" alt="改版前的訂票查詢表單：出發與抵達站為文字輸入，日期固定為今天" /></div>
+            <p class="cap"><b>Before：</b>出發／抵達站是文字輸入＋datalist，日期固定今天；那天若沒有班次，按查詢直接 0 班。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/02-search.png" alt="改版後的訂票查詢表單：站名改為依縣市分組的下拉選單，日期帶到最近有班次日" /></div>
+            <p class="cap"><b>After：</b>站名改 optgroup 下拉（含新增斗六／雲林），日期自動帶到最近有班次日，並標示可查區間 12/23–1/6。</p>
+          </div>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">04 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 05 修正二 ================= -->
+      <section class="slide pad" data-screen-label="05 修正二 查詢結果與篩選">
+        <header class="head">
+          <div class="kicker">04｜修正二：查詢結果與篩選</div>
+          <h2 class="s-title">Before／After：篩選回饋、已套用條件與替代日期</h2>
+          <p class="lead">同一個「篩選後 0 班」情境：改版前只說沒有符合的班次；改版後說明有幾班被篩掉、列出已套用條件、並直接給最近有班次的日期。</p>
+        </header>
+        <div class="fix">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前</span></div>
+            <div class="shot"><img src="assets/report-clean/before/04-results-filter-zero.png" alt="改版前的查詢結果頁：選了莒光號後變成 0 班，chip 沒有筆數，只顯示沒有符合的班次" /></div>
+            <p class="cap"><b>Before：</b>選了「莒光號」後變 0 班，chip 沒有筆數；只顯示「這個條件下沒有符合的班次」，使用者不知道為什麼。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/10-results-empty-filters.png" alt="改版後的查詢結果頁：chip 顯示各車種筆數、已套用條件，空狀態說明有幾班被篩選排除並提供替代日期" /></div>
+            <p class="cap"><b>After：</b>每個 chip 有 facet 筆數（莒光號 0、自強號 16…），上方有已套用條件 chip；空狀態寫「這一天有 24 班，但都被篩選排除」，附 12/24、12/25 替代日期。</p>
+          </div>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">05 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 06 修正三 ================= -->
+      <section class="slide pad" data-screen-label="06 修正三 比較車次推薦">
+        <header class="head">
+          <div class="kicker">05｜修正三：比較車次推薦</div>
+          <h2 class="s-title">Before／After：不再推薦已售完班次</h2>
+          <p class="lead">同一個比較情境：改版前系統仍推薦已售完的自強號 1017；改版後標記（已售完），建議只從還有座位的班次選。</p>
+        </header>
+        <div class="fix tight">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前</span></div>
+            <div class="shot"><img src="assets/report-clean/before/05-compare-recommend-soldout.png" alt="改版前的車次比較頁：自強號 1017 剩餘 0 席、選擇欄顯示已售完，但頁面下方仍建議選擇該班次" /></div>
+            <p class="cap"><b>Before：</b>自強號 1017 在表格內顯示剩餘 0 席、選擇欄是「已售完」，但頁面下方仍寫「✓ 建議選擇 自強號 1017」。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/08-compare.png" alt="改版後的車次比較頁：已售完班次直接標示，建議改推薦第一個仍有座位的班次" /></div>
+            <p class="cap"><b>After：</b>表頭直接標（已售完），若原建議班次售完，改推薦第一個仍有座位的班次，並在說明中告知已改推薦。</p>
+          </div>
+        </div>
+        <p class="note solo"><b>驗證：</b>結果頁「直接訂第一班」也改為只導向第一個 is_bookable 班次（測試：售完的建議班不產生 CTA，改指向下一班）。</p>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">06 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 07 修正四 ================= -->
+      <section class="slide pad" data-screen-label="07 修正四 票價頁">
+        <header class="head">
+          <div class="kicker">06｜修正四：票價頁</div>
+          <h2 class="s-title">Before／After：票價篩選只列有資料的站、空狀態給替代路線</h2>
+          <p class="lead">同一個「基隆→屏東」情境：改版前下拉列出 16 站，選完是空表而且沒有替代；改版後只能選有規則的站，真的有誤選時也給有票價的路線。</p>
+        </header>
+        <div class="fix tight">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前</span></div>
+            <div class="shot"><img src="assets/report-clean/before/07-fares-empty.png" alt="改版前的票價頁：出發與抵達下拉列出全部 16 站，選基隆到屏東後顯示沒有符合條件的票價規則" /></div>
+            <p class="cap"><b>Before：</b>出發站與抵達站都列全部 16 站，選基隆→屏東後「目前沒有符合條件的票價規則」，沒有下一步。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/06-fares-empty.png" alt="改版後的票價頁：只列有票價規則的站，上方列出可選路線，空狀態提供有票價的路線與清除篩選" /></div>
+            <p class="cap"><b>After：</b>只列有票價規則且有相連路線的站；上方列出可選路線 pill；空狀態列出有票價的路線與「清除篩選」按鈕。</p>
+          </div>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">07 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 08 修正五 ================= -->
+      <section class="slide pad" data-screen-label="08 修正五 大字模式與檢視入口">
+        <header class="head">
+          <div class="kicker">07｜修正五：大字模式與檢視入口</div>
+          <h2 class="s-title">大型文字版面：不再跑版，入口改成清楚的切換列</h2>
+          <p class="lead">大字模式放大文字後原本會把標頭與主內容擠出畫面；改版後 body 加 fs-large，最大寬度加大、標頭可換行；首頁新增「檢視模式」切換列。</p>
+        </header>
+        <div class="fix tight">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前（?mode=large）</span></div>
+            <div class="shot"><img src="assets/report-clean/before/01-search-large.png" alt="改版前的大字模式查詢頁：放大文字後標頭與副標被擠壓換行，主內容右側留白不均且有橫向捲動" /></div>
+            <p class="cap"><b>Before（?mode=large）：</b>放大後標頭與副標區塊被擠到換行，主內容右側留白不均、橫向可捲動。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/07-search-large.png" alt="改版後的大字模式查詢頁：版面加寬、標頭可換行，內容不再被擠出畫面" /></div>
+            <p class="cap"><b>After（?mode=large）：</b>body.fs-large 把最大寬度拉到 1320px、標頭可換行；首頁上方有 預設／大字模式／新手導引 三個入口與說明。</p>
+          </div>
+        </div>
+        <div class="strip">
+          <p class="note"><b>問題依據：</b>回饋 #14「大字模式下上面有點跑版了，兩邊都還有空間，可以把整體往左右拉」；另有回饋 #23「大字／新手模式有點不明顯」。</p>
+          <p class="note"><b>實作：</b>templates/base.html 掛 body_class、context_processors 產生 fs-large、app.css 加寬版面規則、app.js 同步按鈕文字（大字／標準）。</p>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">08 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 09 網站 Demo ================= -->
+      <section class="slide pad" data-screen-label="09 網站 Demo">
+        <header class="head">
+          <div class="kicker">08｜網站 Demo</div>
+          <h2 class="s-title">現場 Demo：從首頁到訂票，按使用者的真實任務操作</h2>
+        </header>
+        <div class="demo-url">
+          <span class="du-label">最終網站</span>
+          <span class="du-url">https://railway-redesign.onrender.com/</span>
+          <span class="du-note">Render 免費方案，第一次開啟可能要等 30–60 秒喚醒</span>
+        </div>
+        <div class="steps">
+          <div class="step"><span class="num">1</span><div class="stx"><b>首頁</b><p>看「檢視模式」切換列（預設／大字模式／新手導引），點「訂車票」。</p></div></div>
+          <div class="step"><span class="num">2</span><div class="stx"><b>查詢條件</b><p>出發／抵達站用縣市分組下拉；選「臺北→臺中」，日期已自動帶到最近有班次的日期（12/23）。</p></div></div>
+          <div class="step"><span class="num">3</span><div class="stx"><b>搜尋結果</b><p>看 chip 的 facet 筆數（自強號 16、區間車 4…）；點「莒光號」看 facet 變 0 與已套用條件；或點「自強號」再按「清除全部篩選」。</p></div></div>
+          <div class="step"><span class="num">4</span><div class="stx"><b>空狀態</b><p>直接開 /search/results/?type=CHU 看 0 班說明與 12/24、12/25 替代日期；或開日期 1/20 看全空狀態。</p></div></div>
+          <div class="step"><span class="num">5</span><div class="stx"><b>比較車次</b><p>勾選 2 班（或開 /compare/?ids=2289,2306）看建議只落在有座位的班次、售完標示。</p></div></div>
+          <div class="step"><span class="num">6</span><div class="stx"><b>票價與優惠</b><p>看只列有規則的站；用「基隆→屏東」或空狀態路線 pill 驗證改版後的引導。</p></div></div>
+          <div class="step"><span class="num">7</span><div class="stx"><b>原有功能</b><p>登入 user/user123、我的訂票、電子票 QR、Admin 後台；並在 /analytics/ 看事件與回饋。</p></div></div>
+          <div class="step"><span class="num">8</span><div class="stx"><b>補充驗證</b><p>切到 390px 手機寬度；開 ?track=debug 看事件面板；或直接看資料庫結果。</p></div></div>
+        </div>
+        <div class="backup">
+          <b class="bk-h">Demo 備援（若 Render 冷啟動）</b>
+          <ul>
+            <li>先在背景開好 /search/?track=0 與 /search/results/?track=0 兩個分頁。</li>
+            <li>Demo 一律加 ?track=0，避免簡報操作寫進正式事件紀錄。</li>
+            <li>截圖在 assets/final/after-local/，簡報可離線展示。</li>
+            <li>若網路不通，用本地 runserver 127.0.0.1:8000 Same DB（Neon production）。</li>
+          </ul>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">09 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 10 部署與驗證 ================= -->
+      <section class="slide pad" data-screen-label="10 部署與驗證">
+        <header class="head">
+          <div class="kicker">09｜部署與驗證</div>
+          <h2 class="s-title">部署與驗證：測試、冒煙測試、頁面與資料庫</h2>
+          <p class="lead">程式已推上 GitHub main；Render 自動部署尚未接通，需在 Dashboard 按 Manual Deploy → Deploy latest commit。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:20%"><col style="width:42%"><col style="width:38%"></colgroup>
+            <thead>
+              <tr><th scope="col">驗證項目</th><th scope="col">方式</th><th scope="col">結果</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="lab">單元／功能測試</td>
+                <td>python manage.py test railway --keepdb（98 tests）</td>
+                <td class="strong">98 / 98 通過</td>
+              </tr>
+              <tr>
+                <td class="lab">環境與靜態檔</td>
+                <td>manage.py check ＋ collectstatic（DEBUG=0 manifest）</td>
+                <td class="strong">exit 0，135 static files</td>
+              </tr>
+              <tr>
+                <td class="lab">端到端冒煙測試</td>
+                <td>scripts/smoke_test.py：登入、查詢、訂票、QR、Admin、Neon</td>
+                <td class="strong">SMOKE TEST OK（訂單 T20261223-4852 寫入 Neon）</td>
+              </tr>
+              <tr>
+                <td class="lab">資料庫遷移</td>
+                <td>0003_drop_orphan_sync_columns：清掉測試殘留的 source／synced_at 欄位</td>
+                <td>已套用 production；seed_demo 可新增站與班次</td>
+              </tr>
+              <tr>
+                <td class="lab">頁面預檢（DEBUG=0 manifest）</td>
+                <td>scripts/prod_render_check.py：11 路由（/、/search/、/search/results/、/compare/、/fares/、/analytics/…）</td>
+                <td class="strong">11 / 11 PASS；查詢表單有 optgroup、首頁有檢視模式列</td>
+              </tr>
+              <tr>
+                <td class="lab">手機版</td>
+                <td>390×844 模擬：/search/ 與 /search/results/</td>
+                <td class="strong">scrollWidth=390，無橫向捲動</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note solo"><b>部署：</b>commit 7288289 已 push 到 GitHub main，但 Render 的自動部署目前未接通（沒有 deploy hook）；需由組員在 Dashboard 按 Manual Deploy → Deploy latest commit。按下後 buildCommand 會執行 migrate、collectstatic 與 seed_demo（補 12/23–1/6 滾動班次與斗六站）。</p>
+        <p class="note solo"><b>已知提醒：</b>Render 免費方案會休眠，第一次開頁需要等待喚醒；部署後先用 /healthz/ 與 /search/ 的車站下拉確認新版本上線，再進行 Demo。</p>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">10 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 11 成果摘要 ================= -->
+      <section class="slide pad" data-screen-label="11 成果摘要">
+        <header class="head">
+          <div class="kicker">10｜成果摘要</div>
+          <h2 class="s-title">七項修正對應的回饋與驗證結果</h2>
+          <p class="lead">每一項都能追到原始回饋或事件紀錄，也都能指到程式碼與測試。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:19%"><col style="width:25%"><col style="width:26%"><col style="width:30%"></colgroup>
+            <thead>
+              <tr><th scope="col">問題</th><th scope="col">原始回饋／紀錄</th><th scope="col">修正</th><th scope="col">驗證</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="lab">預設日期查無班次</td>
+                <td>回饋 #27「不知道為什麼查不到」、#25「查當天班次會查不到」</td>
+                <td>next_trip_date／滾動班次／搜尋表單預設日期</td>
+                <td>表單預設最近有班次日；空白 results 200 且不自動 0 班</td>
+              </tr>
+              <tr>
+                <td class="lab">車站選擇與雲林</td>
+                <td>第 14、21 號回饋「要自己打字有點雞肋」「少了雲林站點」</td>
+                <td>斗六站、臺北↔斗六等 4 條路線、optgroup 下拉</td>
+                <td>17 站；臺北→斗六每天 8 班（seed ROUTE_PLANS 路線）</td>
+              </tr>
+              <tr>
+                <td class="lab">篩選 0 班無原因</td>
+                <td>回饋 #27；45% 篩選結果為 0</td>
+                <td>facet 筆數、已套用 chip、空狀態分類與替代日期</td>
+                <td><span class="code">test_results_facets_and_empty_state_explain_filters</span></td>
+              </tr>
+              <tr>
+                <td class="lab">推薦售完班次</td>
+                <td>回饋 #13「建議的自強號 1017 已售完」</td>
+                <td>compare 只從 is_bookable 挑；第一班 CTA 同樣過濾</td>
+                <td><span class="code">test_compare_never_recommends_sold_out_trip</span></td>
+              </tr>
+              <tr>
+                <td class="lab">票價頁空表</td>
+                <td>第 22 號回饋「票價功能沒有完全做完」</td>
+                <td>只列有規則的站＋路線 pill＋空狀態替代</td>
+                <td><span class="code">test_fares_only_offers_stations_with_rules</span></td>
+              </tr>
+              <tr>
+                <td class="lab">大字／新手不明顯、跑版</td>
+                <td>回饋 #14、#23「大字模式跑版」「大字/新手模式有點不明顯」</td>
+                <td>fs-large、檢視模式切換列、按鈕文字切換</td>
+                <td>/?mode=large 有 fs-large 與 mode-switch；無橫向溢出</td>
+              </tr>
+              <tr>
+                <td class="lab">事件筆數不可信</td>
+                <td>real 58/58 search 的 result_count=0</td>
+                <td>tracker 讀頁面總班次</td>
+                <td>node --check；事件在正式站重新收集</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">11 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 12 限制與後續 ================= -->
+      <section class="slide pad" data-screen-label="12 限制與後續">
+        <header class="head">
+          <div class="kicker">11｜限制與後續</div>
+          <h2 class="s-title">已知限制與後續改善方向</h2>
+          <p class="lead">課堂 Demo 與示範資料的邊界先講清楚，避免把限制當成已完成的功能。</p>
+        </header>
+        <div class="cols2">
+          <div class="lim-col">
+            <h3 class="lim-h">已知限制</h3>
+            <p class="lim-item"><b>班次資料：</b>為課程示範資料（6 條路線，擴充為 8 條含斗六）；非即時台鐵時刻，無真實剩餘座位。</p>
+            <p class="lim-item"><b>付款與電子票：</b>模擬付款、QR code 為課程 Demo，不連動真實閘門或金流。</p>
+            <p class="lim-item"><b>回饋樣本：</b>16 筆回饋、55 個 session，樣本偏少且多為同儕測試；僅作方向性判斷，不作比例推論。</p>
+            <p class="lim-item"><b>字型模式：</b>大字模式已修正版面擠壓，但只在桌機 1280 與 390 手機寬度實測；超寬螢幕未逐一驗。</p>
+          </div>
+          <div class="lim-col">
+            <h3 class="lim-h alt">後續改善方向</h3>
+            <p class="lim-item"><b>1　同類問題橫向延伸：</b>把「facet 筆數＋已套用條件」套用到我的訂票與狀態頁的篩選。</p>
+            <p class="lim-item"><b>2　車站選擇改成二級選擇：</b>先縣市再站點，並支援鍵盤快選，對應回饋 #21 對原站「先選地區再選站點」的期待。</p>
+            <p class="lim-item"><b>3　補更多真實路線與時刻資料來源：</b>如 TDX，縮小示範資料與實際可查範圍的落差。</p>
+            <p class="lim-item"><b>4　折價券／多人不同票種一起訂購：</b>屬資料模型層變更，列為下一學期延伸，不納入本次修正範圍。</p>
+          </div>
+        </div>
+        <p class="note solo"><b>部署提醒：</b>Render 自動部署未接通，繳交前需手動按 Manual Deploy 並驗證線上版本。</p>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">12 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 13 附錄 A ================= -->
+      <section class="slide pad" data-screen-label="13 附錄 A 原始回饋摘錄">
+        <header class="head">
+          <div class="kicker">附錄 A｜原始回饋摘錄</div>
+          <h2 class="s-title">回饋原文（節錄，取自 Neon railway_feedback）</h2>
+          <p class="lead">以下文字為同學實際送出、未經改寫；編號為資料庫 Feedback id。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl sm">
+            <colgroup><col style="width:5%"><col style="width:10%"><col style="width:55%"><col style="width:30%"></colgroup>
+            <thead>
+              <tr><th scope="col" style="text-align:center">#</th><th scope="col">頁面</th><th scope="col">回饋摘錄</th><th scope="col">對應修正</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="n">14</td>
+                <td>search</td>
+                <td>「大字模式下上面有點跑版了，兩邊都還有空間，可以把整體往左右拉…要自己打字有點雞肋」</td>
+                <td>大字模式、車站下拉</td>
+              </tr>
+              <tr>
+                <td class="n">13</td>
+                <td>compare</td>
+                <td>「系統『建議選擇』的自強號 1017 其實已售完，查詢頁『直接訂第一班』也會帶到額滿班次」</td>
+                <td>推薦與第一班過濾</td>
+              </tr>
+              <tr>
+                <td class="n">17</td>
+                <td>results</td>
+                <td>「不知道爲什麽我無法搜尋到符合條件的車次。」</td>
+                <td>預設日期、空狀態替代</td>
+              </tr>
+              <tr>
+                <td class="n">25</td>
+                <td>results</td>
+                <td>「查當天的班次會查不到」</td>
+                <td>滾動班次、預設日期</td>
+              </tr>
+              <tr>
+                <td class="n">21</td>
+                <td>home</td>
+                <td>「原網站可以直接點選地區並一起選擇更詳細的站點，且這個地區還少了雲林的站點。」</td>
+                <td>斗六站、分組下拉</td>
+              </tr>
+              <tr>
+                <td class="n">22</td>
+                <td>fares</td>
+                <td>「票價功能沒有完全做完。」</td>
+                <td>票價頁空狀態與站點限制</td>
+              </tr>
+              <tr>
+                <td class="n">23</td>
+                <td>home</td>
+                <td>「做得很不錯 大字/新手模式有點不明顯」</td>
+                <td>檢視模式切換列</td>
+              </tr>
+              <tr>
+                <td class="n">27</td>
+                <td>home</td>
+                <td>「查無班次時也有提供下一步。建議提供容易測試的示範日期或路線」</td>
+                <td>預設最近班次日</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note solo">完整 16 筆回饋在 /analytics/（staff 登入後可看）；年度／正式數據以網站資料庫為準。</p>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">13 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 14 附錄 B ================= -->
+      <section class="slide pad" data-screen-label="14 附錄 B 行為紀錄數字">
+        <header class="head">
+          <div class="kicker">附錄 B｜行為紀錄數字</div>
+          <h2 class="s-title">事件紀錄摘要（real 階段，Neon production）</h2>
+          <p class="lead">資料期間 2026/12/03 14:21～2026/12/07 20:42｜N=1879 筆事件、55 個 session；只呈現與本次修正相關的口徑。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:19%"><col style="width:12%"><col style="width:69%"></colgroup>
+            <thead>
+              <tr><th scope="col">指標</th><th scope="col">數值</th><th scope="col">口徑／備註</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="lab">事件總筆數</td><td class="n">1879</td><td>UIEvent where test_phase='real'（排除 dev／acceptance）</td></tr>
+              <tr><td class="lab">工作階段數</td><td class="n">55</td><td>COUNT(DISTINCT session_id)；session ≠ 人數</td></tr>
+              <tr><td class="lab">search 事件</td><td class="n">58</td><td>其中 result_count=0 為 58 筆（100.0%，原型只數當頁卡片 6 班）</td></tr>
+              <tr><td class="lab">results 的 filter_change</td><td class="n">31</td><td>帶 result_count 的 31 筆中，結果為 0 佔 14 筆（45.2%）</td></tr>
+              <tr><td class="lab">form_invalid</td><td class="n">7</td><td>其中 terms 未勾選 6 筆（ticket 頁）；signup email 型別 1 筆</td></tr>
+              <tr><td class="lab">回饋</td><td class="n">16</td><td>like 16／dislike 0（16 筆皆為按讚搭配文字意見）</td></tr>
+              <tr><td class="lab">平均可見時間前 3 頁</td><td class="n" style="font-size:18px">7.5s／10.6s／13.1s</td><td>results 7.5s（157）／home 10.6s（124）／search 13.1s（95）；只算 page_duration 且 visible_ms 可轉正整數，依 page_id 平均</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note solo"><b>判讀提醒：</b>事件是操作次數不是人數；real 樣本集中在 12/4–12/6（同儕互訪與課堂測試），不宜推論全體使用者。</p>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">14 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 15 附錄 C ================= -->
+      <section class="slide pad" data-screen-label="15 附錄 C 檔案與分工">
+        <header class="head">
+          <div class="kicker">附錄 C｜檔案與分工</div>
+          <h2 class="s-title">改版檔案、測試與組員分工</h2>
+          <p class="lead">程式、文件與截圖都在同一個 GitHub repo；部署網址與 commit 可追溯。</p>
+        </header>
+        <div class="tw">
+          <table class="tbl">
+            <colgroup><col style="width:31%"><col style="width:69%"></colgroup>
+            <thead>
+              <tr><th scope="col">檔案／範圍</th><th scope="col">變更內容</th></tr>
+            </thead>
+            <tbody>
+              <tr><td class="lab"><span class="code">railway/views.py</span>、services.py</td><td>預設最近班次日、rolling 窗口、facet 筆數、已套用條件、空狀態替代日期、compare 推薦過濾、fares 只列有資料站</td></tr>
+              <tr><td class="lab"><span class="code">templates/railway/*.html</span></td><td>home（檢視模式、公告）、search（分組下拉）、results（facet／chip／替代日期）、compare（售完標示）、fares（空狀態）</td></tr>
+              <tr><td class="lab"><span class="code">static/js/app.js</span>、tracker.js、css/app.css</td><td>大字模式 body class、檢視模式偏好、result_count 改讀總數、facet／mode-switch／applied-chip 樣式</td></tr>
+              <tr><td class="lab"><span class="code">railway/management/commands/seed_demo.py</span></td><td>滾動 15 天、斗六站、推薦班次改為可訂、公告不再顯示已過期維護</td></tr>
+              <tr><td class="lab"><span class="code">railway/migrations/0003_…</span></td><td>移除 production 殘留的 source／synced_at 欄位，修复 seed 無法新增站點</td></tr>
+              <tr><td class="lab"><span class="code">railway/tests.py</span></td><td>新增 FinalProjectImprovementTests 8 個測試（日期、facet、售完、票價、模式）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="strip">
+          <p class="note"><b>分工：</b>全體組員共同討論回饋與驗收，程式修正、截圖與簡報由全組協作完成；原始回饋與資料皆可追到 Neon production。</p>
+          <p class="note"><b>本簡報產出：</b>build/report_final.py（python-pptx）、build/final_stats.json（scripts/final_stats.py 即時查詢）。</p>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">15 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 16 附錄 D ================= -->
+      <section class="slide pad" data-screen-label="16 附錄 D 首頁對照">
+        <header class="head">
+          <div class="kicker">附錄 D｜首頁對照</div>
+          <h2 class="s-title">Before／After：首頁公告與檢視模式入口</h2>
+          <p class="lead">改版前後首頁：過期維護公告被移除、增加檢視模式列、公告補上最新示範資料期間。</p>
+        </header>
+        <div class="fix tight">
+          <div class="panel">
+            <div class="pbar"><span class="tag before">BEFORE</span><span class="pmeta">改版前</span></div>
+            <div class="shot"><img src="assets/report-clean/before/08-home-default.png" alt="改版前的首頁：只有過期的 11/14 維護公告與電子票訊息，檢視模式連結藏在頁面最下方" /></div>
+            <p class="cap"><b>Before：</b>首頁只有過期的 11/14 維護公告與電子票訊息，檢視模式連結藏在頁面最下方。</p>
+          </div>
+          <div class="panel">
+            <div class="pbar"><span class="tag after">AFTER</span><span class="pmeta">改版後（同一頁面、同一操作路徑）</span></div>
+            <div class="shot after"><img src="assets/report-clean/after-local/01-home.png" alt="改版後的首頁：上方有檢視模式切換列，公告顯示最新示範資料更新資訊" /></div>
+            <p class="cap"><b>After：</b>公告只顯示現行資訊（新增示範資料更新），上方有檢視模式切換列；新手／大字入口一眼可見。</p>
+          </div>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">16 <i>/ 17</i></span></footer>
+      </section>
+
+      <!-- ================= 17 附錄 E ================= -->
+      <section class="slide pad" data-screen-label="17 附錄 E 回應式版面">
+        <header class="head">
+          <div class="kicker">附錄 E｜回應式版面</div>
+          <h2 class="s-title">手機 390px 與平板版面對照（改版後）</h2>
+          <p class="lead">修正後在 390px 手機寬度與平板寬度實測，主內容沒有橫向捲動；截圖為改版後（after-local）擷取。</p>
+        </header>
+        <div class="devices">
+          <figure class="device">
+            <img src="assets/report-clean/after-local/12-mobile-results.png" alt="改版後手機 390×844 的查詢結果頁" />
+            <span>手機結果頁<i>390×844</i></span>
+          </figure>
+          <figure class="device">
+            <img src="assets/report-clean/after-local/15-mobile-search.png" alt="改版後手機 390×844 的查詢表單" />
+            <span>手機查詢表單<i>390×844</i></span>
+          </figure>
+          <figure class="device">
+            <img src="assets/report-clean/after-local/17-tablet-results.png" alt="改版後平板 820×1100 的查詢結果頁" />
+            <span>平板結果頁<i>820×1100（實際視口 745）</i></span>
+          </figure>
+        </div>
+        <footer class="foot"><span>第 13 組｜臺鐵乘車資訊服務重新設計｜期末專題成果｜2026/12/28</span><span class="pg">17 <i>/ 17</i></span></footer>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Framework chrome — DO NOT EDIT below this line. -->
+  <nav class="deck-counter" role="navigation" aria-label="Deck navigation">
+    <button type="button" id="deck-prev" aria-label="Previous slide">‹</button>
+    <span class="deck-count"><span id="deck-cur">01</span> <span class="total">/ <span id="deck-total">01</span></span></span>
+    <button type="button" id="deck-next" aria-label="Next slide">›</button>
+  </nav>
+  <div class="deck-hint">← / → · space · R reset</div>
+
+  <script>
+    (function () {
+      var stage = document.getElementById('deck-stage');
+      var slides = Array.prototype.slice.call(document.querySelectorAll('.slide'));
+      var prev = document.getElementById('deck-prev');
+      var next = document.getElementById('deck-next');
+      var cur = document.getElementById('deck-cur');
+      var total = document.getElementById('deck-total');
+      var STORE = 'deck:idx:' + (location.pathname || '/');
+      var idx = 0;
+
+      // ---- scale-to-fit ---------------------------------------------------
+      // The stage is 1920×1080 and sits at .deck-shell's (0, 0) in normal
+      // block flow — the shell is intentionally NOT a grid/flex container,
+      // so the stage's natural top-left is (0, 0). We scale via transform
+      // with transform-origin:top-left, then translate by the remainder to
+      // center the scaled box in the viewport. This survives nested
+      // transforms (e.g. when the OD viewer wraps the iframe in its own
+      // scale wrapper at zoom != 100%).
+      function fit() {
+        var sw = window.innerWidth;
+        var sh = window.innerHeight;
+        var pad = 32;
+        var s = Math.min((sw - pad) / 1920, (sh - pad) / 1080);
+        if (!isFinite(s) || s <= 0) s = 1;
+        var tx = (sw - 1920 * s) / 2;
+        var ty = (sh - 1080 * s) / 2;
+        stage.style.transform = 'translate(' + tx + 'px,' + ty + 'px) scale(' + s + ')';
+      }
+
+      // ---- navigation -----------------------------------------------------
+      function pad2(n) { return (n < 10 ? '0' : '') + n; }
+      function paint() {
+        slides.forEach(function (el, i) { el.classList.toggle('active', i === idx); });
+        if (cur) cur.textContent = pad2(idx + 1);
+        if (total) total.textContent = pad2(slides.length);
+        if (prev) prev.toggleAttribute('disabled', idx <= 0);
+        if (next) next.toggleAttribute('disabled', idx >= slides.length - 1);
+        postDeckState();
+      }
+      function go(i) {
+        idx = Math.max(0, Math.min(slides.length - 1, i));
+        paint();
+        try { localStorage.setItem(STORE, String(idx)); } catch (_) {}
+      }
+      var OD_DECK_PROTOCOL_VERSION = 1;
+      function postDeckState() {
+        try {
+          window.parent.postMessage({
+            type: 'od:slide-state',
+            protocolVersion: OD_DECK_PROTOCOL_VERSION,
+            active: idx,
+            count: slides.length
+          }, '*');
+        } catch (_) {}
+      }
+      function announceDeckProtocol() {
+        try {
+          window.parent.postMessage({
+            type: 'od:deck-ready',
+            protocolVersion: OD_DECK_PROTOCOL_VERSION,
+            capabilities: ["absolute-navigation","state-events"]
+          }, '*');
+        } catch (_) {}
+      }
+      window.addEventListener('message', function (event) {
+        var data = event && event.data;
+        if (!data || data.type !== 'od:slide') return;
+        if (data.protocolVersion != null && data.protocolVersion !== OD_DECK_PROTOCOL_VERSION) return;
+        var target = idx;
+        if (data.action === 'go') {
+          if (typeof data.index !== 'number' || !isFinite(data.index)) return;
+          target = Math.floor(data.index);
+        } else if (data.action === 'next') target = idx + 1;
+        else if (data.action === 'prev') target = idx - 1;
+        else if (data.action === 'first') target = 0;
+        else if (data.action === 'last') target = slides.length - 1;
+        else return;
+        go(target);
+      });
+      function onKey(e) {
+        if (e.__odDeckKeyHandled) return;
+        var t = e.target;
+        if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.__odDeckKeyHandled = true; e.preventDefault(); go(idx + 1); }
+        else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.__odDeckKeyHandled = true; e.preventDefault(); go(idx - 1); }
+        else if (e.key === 'Home' || String(e.key).toLowerCase() === 'r') { e.__odDeckKeyHandled = true; e.preventDefault(); go(0); }
+        else if (e.key === 'End') { e.__odDeckKeyHandled = true; e.preventDefault(); go(slides.length - 1); }
+      }
+      // Capture phase + listen on both targets — inside the OD iframe,
+      // focus may be on window OR document; a single non-capture listener
+      // silently misses presses.
+      window.addEventListener('keydown', onKey, true);
+      document.addEventListener('keydown', onKey, true);
+      if (prev) prev.addEventListener('click', function () { go(idx - 1); });
+      if (next) next.addEventListener('click', function () { go(idx + 1); });
+      document.addEventListener('click', function (e) {
+        if (e.defaultPrevented) return;
+        if (e.button !== undefined && e.button !== 0) return;
+        if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey) return;
+        var t = e.target;
+        while (t && t !== document.body && t !== document.documentElement) {
+          var tag = String(t.tagName || '').toUpperCase();
+          if (
+            tag === 'A' ||
+            tag === 'BUTTON' ||
+            tag === 'INPUT' ||
+            tag === 'TEXTAREA' ||
+            tag === 'SELECT' ||
+            t.isContentEditable ||
+            t.getAttribute('role') === 'button' ||
+            t.getAttribute('role') === 'link'
+          ) return;
+          t = t.parentElement;
+        }
+        focusDeck();
+        if (e.clientX < window.innerWidth / 2) go(idx - 1);
+        else go(idx + 1);
+      }, true);
+
+      // Auto-focus body so arrow keys work without an initial click.
+      document.body.setAttribute('tabindex', '-1');
+      document.body.style.outline = 'none';
+      function focusDeck() { try { window.focus(); document.body.focus({ preventScroll: true }); } catch (_) {} }
+      document.addEventListener('mousedown', focusDeck);
+      window.addEventListener('load', focusDeck);
+
+      // Restore last position.
+      try {
+        var saved = parseInt(localStorage.getItem(STORE) || '0', 10);
+        if (!isNaN(saved) && saved >= 0 && saved < slides.length) idx = saved;
+      } catch (_) {}
+
+      window.addEventListener('resize', fit);
+      announceDeckProtocol();
+      fit();
+      paint();
+      focusDeck();
+    })();
+  </script>
+</body>
+</html>

@@ -9,7 +9,7 @@
 |---|---|
 | 成果簡報（PPTX，17 頁） | `output/final/介面設計_期末專題_網站介面優化與成果展示_第13組.pptx` |
 | 成果簡報 PDF | `output/final/介面設計_期末專題_網站介面優化與成果展示_第13組.pdf` |
-| 簡報產生器 | `build/report_final.py`（python-pptx，複用 `build/report_hw2.py` 版型） |
+| 簡報主本與樣式基準 | `output/final/railway-final-report-deck.html`（17 頁）；中文 PPTX/PDF 由此渲染輸出（整頁圖版 PPTX＋HTML 列印 PDF）。`build/report_final.py` 為舊版 python-pptx 產生器（藍底版型），不再是樣式來源 |
 | 統計來源 | `build/final_stats.json`（`scripts/final_stats.py` 從 Neon production 即時查詢） |
 | 改版前截圖 | `assets/final/before/`（改版前線上網站）；簡報用圖在 `assets/final/report-clean/before/` |
 | 改版後截圖 | `assets/final/after-local/`（修正後本機、同一 production 資料庫）；簡報用圖在 `assets/final/report-clean/after-local/` |
@@ -18,12 +18,12 @@
 
 重新產生：
 
-```powershell
-# 1) 重新查 production 數字（Neon）
-.\.venv\Scripts\python.exe scripts\final_stats.py
-# 2) 產生 PPTX（需 python-pptx 的 Python）
-"C:\Users\will0\.dsh\dsh-runtimes\dsh-primary-runtime\dependencies\python\python.exe" build\report_final.py
-# 3) PowerPoint COM 匯出 PDF（見下方，或手動另存 PDF）
+內容與樣式一律以 HTML 主本為準；修改文字或圖片後重新輸出：
+
+```text
+1) 改 output/final/railway-final-report-deck.html（必要時同步 output/final/assets/ 圖片）
+2) PDF：以瀏覽器列印 HTML（@media print，17 頁）→ railway-final-report-deck.pdf 與中文檔名 PDF 兩份相同內容
+3) PPTX：HTML 逐頁以 1920×1080 渲染成圖，組裝成整頁圖版 railway-final-report-deck.pptx 與中文檔名 PPTX 兩份相同內容
 ```
 
 ## 2. 問題依據｜回饋 × 行為紀錄

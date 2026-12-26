@@ -201,7 +201,7 @@ def build_deck(stats):
                        "同一個訂票查詢頁：改版前車站要手打、預設日期是今天（常查無班次）；改版後依縣市分組下拉，並預設最近有班次的日期。")
     ok = add_before_after(slide, "02-search-default.png", "02-search.png",
                           "Before：出發／抵達站是文字輸入＋datalist，日期固定今天；那天若沒有班次，按查詢直接 0 班。",
-                          "After：站名改 optgroup 下拉（含新增斗六／雲林），日期自動帶到最近有班次日，並標示可查區間 12/22–1/5。")
+                          "After：站名改 optgroup 下拉（含新增斗六／雲林），日期自動帶到最近有班次日，並標示可查區間 12/23–1/6。")
     add_notes(slide, "讓大家看清楚同一個區塊的差異：Before 是文字框與今日日期，After 是下拉選單與有班次的預設日期；這是回應「要自己打字很雞肋」與「查不到班次」的回饋。",
               "assets/final/before/02-search-default.png 與 after-local/02-search.png。", "接著看結果頁的篩選與空狀態。")
 
@@ -289,7 +289,7 @@ def build_deck(stats):
                 ],
                 [1.75, 6.7, 3.78], font_size=8.5, header_size=9, compact=False)
     R.add_text(slide, MX, 5.35, BODY_W, 1.3,
-               "**部署**：commit 7288289 已 push 到 GitHub main，但 Render 的自動部署目前未接通（沒有 deploy hook）；需由組員在 Dashboard 按 Manual Deploy → Deploy latest commit。按下後 buildCommand 會執行 migrate、collectstatic 與 seed_demo（補 12/22–1/5 滾動班次與斗六站）。\n"
+               "**部署**：commit 7288289 已 push 到 GitHub main，但 Render 的自動部署目前未接通（沒有 deploy hook）；需由組員在 Dashboard 按 Manual Deploy → Deploy latest commit。按下後 buildCommand 會執行 migrate、collectstatic 與 seed_demo（補 12/23–1/6 滾動班次與斗六站）。\n"
                "**已知提醒**：Render 免費方案會休眠，第一次開頁需要等待喚醒；部署後先用 /healthz/ 與 /search/ 的車站下拉確認新版本上線，再進行 Demo。",
                size=9.6, color=INK, line_spacing=1.18)
     add_notes(slide, "強調正式 Neon 已遷移（0003）、本機以 DEBUG=0 manifest storage 預檢 11 路由 PASS，冒煙測試也通過；網站部署需由組員在 Render 按 Manual Deploy。",
